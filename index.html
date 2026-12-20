@@ -1142,7 +1142,7 @@
       return Math.floor(REBIRTH_COSTS[REBIRTH_COSTS.length - 1] * Math.pow(35, state.rebirths - REBIRTH_COSTS.length + 1));
     };
     const getDonerCost = () => Math.floor(450 * Math.pow(2.60, state.donerLv - 1));
-    const getLuckCost = () => Math.floor(2500 * Math.pow(3.10, (state.luckLv || 1) - 1));
+    const getLuckCost = () => Math.floor(1200 * Math.pow(2.70, (state.luckLv || 1) - 1));
     const getLuckLvBonus = () => ((state.luckLv || 1) - 1) * 0.35;
     const getWorkerStars = (cnt) => cnt >= 60 ? 3 : cnt >= 25 ? 2 : cnt >= 8 ? 1 : 0;
 
@@ -1199,9 +1199,7 @@
     const getBranchCost = (b) => {
       let disc = hasU('u_indirim') ? 0.85 : 1;
       BRANCH_UPGRADES.filter(u => u.type === 'disc' && hasBU(u.id)).forEach(u => disc *= (1 - u.val));
-      const lv = state.branches[b.id] || 0;
-      const stepScale = Math.pow(1.62, lv) * (1 + lv * 0.08);
-      return Math.floor(b.baseCost * stepScale * Math.max(0.45, disc));
+      return Math.floor(b.baseCost * Math.pow(1.46, state.branches[b.id] || 0) * Math.max(0.45, disc));
     };
     const getPassiveDps = () => {
       let dps = 0;
@@ -1454,13 +1452,13 @@
           const vp = document.getElementById('csVp'), st = document.getElementById('csSt');
           if (!st || !vp) return;
           const tx = Math.round(-(WIN_I * 106 + 12 + 49 - vp.clientWidth / 2) + (Math.random() - .5) * 34);
-          st.style.transition = state.perf ? 'none' : 'transform 3.4s cubic-bezier(.18,.74,.22,1)';
+          st.style.transition = 'transform 3.4s cubic-bezier(.18,.74,.22,1)';
           st.style.transform = `translate3d(${tx}px,0,0)`;
         }));
         let t = 0, gap = 110;
         const tick = () => { if (!modalSkipFn || t > 3100) return; tone(460 + Math.random() * 80, .025, 'triangle', .022); t += gap; gap = Math.min(280, gap * 1.1); modalTick = setTimeout(tick, gap); };
         modalTick = setTimeout(tick, 110);
-        modalTimer = setTimeout(finish, state.perf ? 250 : 3650);
+        modalTimer = setTimeout(finish, 3650);
       } else {
         const TOTAL = 20, WIN_I = 15;
         const reels = wins.map(w => Array.from({ length: TOTAL }, (_, i) => i === WIN_I ? w : rollWorker(c)));
@@ -1492,11 +1490,11 @@
             const vp = document.getElementById('bv' + ri), st = document.getElementById('bs' + ri);
             if (!st || !vp) return;
             const tx = Math.round(-(WIN_I * 76 + 8 + 35 - vp.clientWidth / 2));
-            st.style.transition = state.perf ? 'none' : `transform ${1.9 + ri * .35}s cubic-bezier(.18,.74,.22,1)`;
+            st.style.transition = `transform ${1.9 + ri * .35}s cubic-bezier(.18,.74,.22,1)`;
             st.style.transform = `translate3d(${tx}px,0,0)`;
           });
         }));
-        modalTimer = setTimeout(finish, state.perf ? 250 : (2.1 + count * .35) * 1000);
+        modalTimer = setTimeout(finish, (2.1 + count * .35) * 1000);
       }
     };
 
