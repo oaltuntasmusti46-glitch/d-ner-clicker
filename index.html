@@ -292,6 +292,19 @@
     .tab-body { padding: 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; overflow-anchor: none; scrollbar-gutter: stable; overscroll-behavior: contain; }
     .tab-pane { display: none; flex-direction: column; gap: 9px; }
     .tab-pane.active { display: flex; }
+    .dual-lv-row { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .dual-lv-row .doner-level-card { flex-direction: column; align-items: stretch; gap: 6px; padding: 9px 10px; }
+    .dual-lv-row .doner-level-card button { width: 100%; padding: 6px 8px !important; font-size: 0.72rem !important; }
+    .doner-level-card.luck-lv-card { border-color: rgba(74,222,128,.45); background: rgba(20,83,45,.28); }
+    .upg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    @media (max-width: 640px) { .upg-grid { grid-template-columns: 1fr; } }
+    .upg-grid .upg-btn { padding: 9px 10px; flex-direction: column; align-items: stretch; gap: 5px; }
+    .upg-grid .upg-btn .u-cost { align-self: flex-end; font-size: 0.72rem; }
+    .luck-hero {
+      padding: 12px; border-radius: 14px; border: 1px solid rgba(74,222,128,.45);
+      background: linear-gradient(135deg, rgba(20,83,45,.55), rgba(15,23,42,.65));
+      display: flex; flex-direction: column; gap: 6px;
+    }
 
     .section-head {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -345,7 +358,28 @@
       padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
       background: rgba(0,0,0,.32); text-align: left;
     }
-    .upg-btn.ready { border-color: var(--good); background: rgba(34,197,94,.12); }
+    .upg-btn { transition: transform .12s, box-shadow .18s, border-color .18s, opacity .18s; }
+    .upg-btn.ready {
+      border-color: #fde047;
+      background: linear-gradient(135deg, rgba(245,158,11,.24), rgba(234,88,12,.16));
+      box-shadow: 0 0 14px rgba(251,191,36,.38), inset 0 1px 0 rgba(254,240,138,.28);
+      opacity: 1; filter: none;
+    }
+    .upg-btn.ready:hover { transform: translateY(-1px); box-shadow: 0 0 20px rgba(251,191,36,.55); }
+    .upg-btn.ready .u-name { color: #fef9c3; }
+    .upg-btn.ready .u-cost { color: #fde047; }
+    .upg-btn.bought {
+      border-color: rgba(34,197,94,.75);
+      background: linear-gradient(135deg, rgba(22,163,74,.22), rgba(21,128,61,.16));
+      opacity: 0.92; filter: none; cursor: default;
+    }
+    .upg-btn.bought .u-name { color: #86efac; }
+    .upg-btn.bought .u-cost { color: #4ade80; }
+    .upg-btn.locked-upg {
+      border-color: rgba(148,163,184,.2);
+      background: rgba(15,23,42,.45);
+      opacity: 0.50; filter: grayscale(0.65);
+    }
     .upg-btn .u-left { display: flex; align-items: center; gap: 9px; }
     .upg-btn .u-ico { font-size: 1.35rem; }
     .upg-btn .u-name { font-size: 0.84rem; font-weight: 900; color: #fff; }
@@ -681,12 +715,21 @@
 
         <div class="buff-strip" id="buffStrip"></div>
 
-        <div class="doner-level-card">
-          <div class="dl-info">
-            <b id="dlTitle">Sv. 1 — Klasik Tavuk</b>
-            <div id="dlSub">Taban +1 • Çarpan x1.00</div>
+        <div class="dual-lv-row">
+          <div class="doner-level-card">
+            <div class="dl-info">
+              <b id="dlTitle">Sv. 1 Döner</b>
+              <div id="dlSub">Taban +1.0 • Oto 0/sn</div>
+            </div>
+            <button class="btn-primary" id="upgradeDonerBtn" type="button">🍖 Yükselt</button>
           </div>
-          <button class="btn-primary" id="upgradeDonerBtn" type="button" style="padding:8px 12px;font-size:0.78rem;">🍖 Yükselt</button>
+          <div class="doner-level-card luck-lv-card">
+            <div class="dl-info">
+              <b id="llTitle" style="color:#4ade80;">🍀 Sv. 1 Şans</b>
+              <div id="llSub">+0.00x • Top x1.00</div>
+            </div>
+            <button class="btn-primary" id="upgradeLuckBtn" type="button" style="background:linear-gradient(135deg,#4ade80,#16a34a);color:#052e16;border-color:rgba(134,239,172,.6);">🍀 Yükselt</button>
+          </div>
         </div>
 
         <div class="flash-market" id="flashMarket">
@@ -709,6 +752,7 @@
         <nav class="tab-bar">
           <button class="tab-btn active" data-tab="crates" type="button">📦 Kutular</button>
           <button class="tab-btn" data-tab="upgrades" type="button">⚡ Yükseltme <span class="tab-badge" id="upgBadge" style="display:none;">0</span></button>
+          <button class="tab-btn" data-tab="luck" type="button">🍀 Şans <span class="tab-badge" id="luckBadge" style="display:none;background:#16a34a;">0</span></button>
           <button class="tab-btn" data-tab="branches" type="button">🏙️ Şubeler</button>
           <button class="tab-btn" data-tab="skins" type="button">🎨 Skinler</button>
           <button class="tab-btn" data-tab="rebirth" type="button">♻️ Rebirth <span class="tab-badge" id="rbBadge" style="display:none;">!</span></button>
@@ -717,6 +761,7 @@
         <div class="tab-body">
           <div class="tab-pane active" id="pane-crates"></div>
           <div class="tab-pane" id="pane-upgrades"></div>
+          <div class="tab-pane" id="pane-luck"></div>
           <div class="tab-pane" id="pane-branches"></div>
           <div class="tab-pane" id="pane-skins"></div>
           <div class="tab-pane" id="pane-rebirth"></div>
@@ -882,12 +927,11 @@
     ];
 
     const UPGRADE_CATS = [
-      { id: 'all',    label: 'Tümü' },
       { id: 'click',  label: '🔪 Tık & Bıçak' },
-      { id: 'team',   label: '👥 Ekip & Şans' },
-      { id: 'auto',   label: '🤖 Otomasyon' },
+      { id: 'team',   label: '👥 Ekip' },
+      { id: 'auto',   label: '🤖 Oto' },
       { id: 'combat', label: '🔥 Fever & Krit' },
-      { id: 'econ',   label: '🏙️ Şube & Ekonomi' }
+      { id: 'econ',   label: '🏙️ Şube' }
     ];
 
     const UPGRADES = [
@@ -907,17 +951,12 @@
       { id: 'u_kadro1',   cat: 'team',   name: 'Ekip Eğitimi',         icon: '👥', cost: 12000,           type: 'worker',   val: 0.35, desc: 'Tüm çalışan çarpanlarına +%35.' },
       { id: 'u_motiv',    cat: 'team',   name: 'Usta Motivasyonu',     icon: '📣', cost: 280000,          type: 'worker',   val: 0.55, desc: 'Tüm çalışan çarpanlarına +%55.' },
       { id: 'u_kadro2',   cat: 'team',   name: 'Franchise Zinciri',    icon: '🏛️', cost: 3500000,         type: 'worker',   val: 0.90, desc: 'Tüm çalışan çarpanlarına +%90.' },
-      { id: 'u_sans1',    cat: 'team',   name: 'Nazar Boncuğu',        icon: '🧿', cost: 9000,            type: 'luck',     val: 0.75, desc: 'Kutularda +0.75x kalıcı şans.' },
-      { id: 'u_sans2',    cat: 'team',   name: 'Altın Tılsım',         icon: '🍀', cost: 2200000,         type: 'luck',     val: 1.25, desc: 'Kutularda +1.25x kalıcı şans.' },
-      { id: 'u_kader',    cat: 'team',   name: 'Kader Zarı',           icon: '🎲', cost: 850000000,       type: 'luck',     val: 1.75, desc: 'Kutularda +1.75x kalıcı şans.' },
-      { id: 'u_sans3',    cat: 'team',   name: 'Dört Yapraklı Yonca',  icon: '☘️', cost: 140000,          type: 'luck',     val: 0.90, desc: 'Kutularda +0.90x kalıcı şans.' },
-      { id: 'u_sans4',    cat: 'team',   name: 'Kozmik Şans',          icon: '🪐', cost: 35000000,        type: 'luck',     val: 1.80, desc: 'Kutularda +1.80x kalıcı şans.' },
-      { id: 'u_sans5',    cat: 'team',   name: 'Yıldız Talihi',        icon: '🌟', cost: 12000000000,     type: 'luck',     val: 2.80, desc: 'Kutularda +2.80x kalıcı şans.' },
-      { id: 'u_sans6',    cat: 'team',   name: 'Mutlak Şans',          icon: '✨🎲', cost: 4500000000000, type: 'luck',     val: 4.50, desc: 'Kutularda +4.50x kalıcı şans.' },
-      { id: 'u_sans7',    cat: 'team',   name: 'Şans Muskası',         icon: '🔮',   cost: 1200,          type: 'luck',     val: 0.45, desc: 'Kutularda +0.45x kalıcı şans.' },
-      { id: 'u_sans8',    cat: 'team',   name: 'Kehanet Küresi',       icon: '🌌',   cost: 1650000,       type: 'luck',     val: 1.50, desc: 'Kutularda +1.50x kalıcı şans.' },
-      { id: 'u_sans9',    cat: 'team',   name: 'Ejderha İncisi',       icon: '🐉',   cost: 42000000000,   type: 'luck',     val: 3.50, desc: 'Kutularda +3.50x kalıcı şans.' },
-      { id: 'u_sans10',   cat: 'team',   name: 'Sonsuz Talih',         icon: '♾️🍀', cost: 18000000000000,type: 'luck',     val: 6.50, desc: 'Kutularda +6.50x kalıcı şans.' },
+      { id: 'u_sans1',    cat: 'luck',   name: 'Nazar Boncuğu',        icon: '🧿', cost: 9000,            type: 'luck',     val: 1.05, desc: 'Kutularda +1.05x kalıcı şans.' },
+      { id: 'u_sans2',    cat: 'luck',   name: 'Altın Tılsım',         icon: '🍀', cost: 2200000,         type: 'luck',     val: 1.75, desc: 'Kutularda +1.75x kalıcı şans.' },
+      { id: 'u_sans4',    cat: 'luck',   name: 'Kozmik Şans',          icon: '🪐', cost: 35000000,        type: 'luck',     val: 2.50, desc: 'Kutularda +2.50x kalıcı şans.' },
+      { id: 'u_sans5',    cat: 'luck',   name: 'Yıldız Talihi',        icon: '🌟', cost: 12000000000,     type: 'luck',     val: 3.90, desc: 'Kutularda +3.90x kalıcı şans.' },
+      { id: 'u_sans6',    cat: 'luck',   name: 'Mutlak Şans',          icon: '✨🎲', cost: 4500000000000, type: 'luck',     val: 6.30, desc: 'Kutularda +6.30x kalıcı şans.' },
+      { id: 'u_sans10',   cat: 'luck',   name: 'Sonsuz Talih',         icon: '♾️🍀', cost: 18000000000000,type: 'luck',     val: 9.00, desc: 'Kutularda +9.00x kalıcı şans.' },
 
       { id: 'u_auto1',    cat: 'auto',   name: 'Oto-Bıçak I',          icon: '🤖', cost: 4500,            type: 'auto',     val: 2,    desc: 'Saniyede 2 otomatik kesim (%100 güç).' },
       { id: 'u_auto2',    cat: 'auto',   name: 'Oto-Bıçak II',         icon: '⚙️', cost: 95000,           type: 'auto',     val: 5,    desc: 'Saniyede 5 otomatik kesim (%100 güç).' },
@@ -1001,7 +1040,7 @@
        ══════════════════════════════════════════════════════ */
     const defaultState = () => ({
       doner: 0, runDoner: 0, lifeDoner: 0,
-      diamonds: 0, rebirths: 0, donerLv: 1,
+      diamonds: 0, rebirths: 0, donerLv: 1, luckLv: 1,
       clicks: 0, cratesOpened: 0, fevers: 0, goldens: 0,
       workers: {}, upgrades: [], branches: {}, branchUpgrades: [],
       skins: ['sk_classic'], equippedSkin: 'sk_classic',
@@ -1013,7 +1052,7 @@
     let user = null;
     let state = defaultState();
     let activeTab = 'crates';
-    let upgCat = 'all';
+    let upgCat = 'click';
     let idxFilter = 'all';
     let lastSkinKey = '';
     let lastBuffKey = '';
@@ -1045,6 +1084,7 @@
       s.branchUpgrades = Array.isArray(raw?.branchUpgrades) ? raw.branchUpgrades : [];
       s.skins = Array.isArray(raw?.skins) && raw.skins.length ? raw.skins : ['sk_classic'];
       if (!s.skins.includes(s.equippedSkin)) s.equippedSkin = s.skins[0];
+      s.luckLv = Math.max(1, Math.floor(Number(raw?.luckLv) || 1));
       s.rebirthTree = Array.isArray(raw?.rebirthTree) ? raw.rebirthTree : [];
       s.boosts = Array.isArray(raw?.boosts) ? raw.boosts : [];
       s.badges = Array.isArray(raw?.badges) ? raw.badges : [];
@@ -1077,6 +1117,8 @@
       return Math.floor(REBIRTH_COSTS[REBIRTH_COSTS.length - 1] * Math.pow(35, state.rebirths - REBIRTH_COSTS.length + 1));
     };
     const getDonerCost = () => Math.floor(450 * Math.pow(2.60, state.donerLv - 1));
+    const getLuckCost = () => Math.floor(600 * Math.pow(2.45, (state.luckLv || 1) - 1));
+    const getLuckLvBonus = () => ((state.luckLv || 1) - 1) * 0.35;
     const getWorkerStars = (cnt) => cnt >= 60 ? 3 : cnt >= 25 ? 2 : cnt >= 8 ? 1 : 0;
 
     const getSkinLuck = () => {
@@ -1084,7 +1126,7 @@
       return sk ? (sk.luck || 0) : 0;
     };
     const getLuckMult = () => {
-      let l = 1 + getSkinLuck();
+      let l = 1 + getSkinLuck() + getLuckLvBonus();
       UPGRADES.filter(u => u.type === 'luck' && hasU(u.id)).forEach(u => l += u.val);
       if (hasRT('rt_luck')) l += 1.5;
       if (hasRT('rt_luck2')) l += 2.5;
@@ -1611,55 +1653,83 @@
         }
       } else if (activeTab === 'upgrades') {
         p.innerHTML = '';
-        const boughtCount = state.upgrades.length;
+        const normUpgs = UPGRADES.filter(u => u.type !== 'luck');
+        const boughtCount = normUpgs.filter(u => hasU(u.id)).length;
         const head = document.createElement('div');
         head.innerHTML = `
           <div class="section-head">
-            <span>⚡ Yükseltmeler (${boughtCount}/${UPGRADES.length})</span>
-            <span style="font-size:.68rem;color:#7dd3fc;">💎 Elmas yükseltmeleri Rebirth sekmesinde!</span>
+            <span>⚡ Yükseltmeler (${boughtCount}/${normUpgs.length})</span>
+            <span style="font-size:.68rem;color:#4ade80;">🍀 Şans → Şans sekmesinde</span>
           </div>
           <div class="pill-row">
             ${UPGRADE_CATS.map(c => {
-              const rem = UPGRADES.filter(u => (c.id === 'all' || u.cat === c.id) && !hasU(u.id)).length;
+              const rem = normUpgs.filter(u => u.cat === c.id && !hasU(u.id)).length;
               return `<button type="button" class="filter-pill ${upgCat === c.id ? 'active' : ''}" data-uc="${c.id}">${c.label} (${rem})</button>`;
             }).join('')}
           </div>
         `;
-        head.querySelectorAll('[data-uc]').forEach(b => b.onclick = () => { upgCat = b.dataset.uc; renderTab(); });
+        head.querySelectorAll('[data-uc]').forEach(b => b.onclick = () => { upgCat = b.dataset.uc; renderTab(true); });
         p.appendChild(head);
 
-        const catsToShow = upgCat === 'all' ? UPGRADE_CATS.filter(c => c.id !== 'all') : UPGRADE_CATS.filter(c => c.id === upgCat);
-        let anyUpg = false;
-        catsToShow.forEach(c => {
-          const list = UPGRADES.filter(u => u.cat === c.id && !hasU(u.id));
-          if (!list.length) return;
-          anyUpg = true;
-          const ch = document.createElement('div');
-          ch.className = 'rarity-group-head r-common';
-          ch.innerHTML = `<span>${c.label}</span><span>${list.length} kaldı</span>`;
-          p.appendChild(ch);
-          list.forEach(u => {
-            const ok = state.doner >= u.cost;
-            const btn = document.createElement('button');
-            btn.type = 'button'; btn.id = 'up-' + u.id;
-            btn.className = 'upg-btn' + (ok ? ' ready' : '');
-            btn.disabled = !ok;
-            btn.innerHTML = `<div class="u-left"><span class="u-ico">${u.icon}</span><div><div class="u-name">${u.name}</div><div class="u-desc">${u.desc}</div></div></div><div class="u-cost">💰 ${fmt(u.cost)}</div>`;
-            btn.onclick = () => {
-              if (state.doner < u.cost) return;
-              state.doner -= u.cost; state.upgrades.push(u.id);
-              tone(600, .18, 'triangle', .1, 900); toast(`${u.icon} ${u.name} alındı!`);
-              save(); renderTab(); updateHud();
-            };
-            p.appendChild(btn);
-          });
+        const list = normUpgs.filter(u => u.cat === upgCat).sort((a, b) => a.cost - b.cost);
+        const grid = document.createElement('div');
+        grid.className = 'upg-grid';
+        list.forEach(u => {
+          const bought = hasU(u.id);
+          const ok = !bought && state.doner >= u.cost;
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.id = 'up-' + u.id;
+          btn.className = 'upg-btn ' + (bought ? 'bought' : (ok ? 'ready' : 'locked-upg'));
+          btn.disabled = bought || !ok;
+          btn.innerHTML = `<div class="u-left"><span class="u-ico">${u.icon}</span><div><div class="u-name">${u.name}</div><div class="u-desc">${u.desc}</div></div></div><div class="u-cost">${bought ? '✅ ALINDI' : `💰 ${fmt(u.cost)}`}</div>`;
+          btn.onclick = () => {
+            if (bought || state.doner < u.cost) return;
+            state.doner -= u.cost; state.upgrades.push(u.id);
+            tone(600, .18, 'triangle', .1, 900); toast(`${u.icon} ${u.name} alındı!`);
+            save(); renderTab(); updateHud();
+          };
+          grid.appendChild(btn);
         });
-        if (!anyUpg) {
-          const done = document.createElement('div');
-          done.style.cssText = 'font-size:.82rem;color:var(--good);font-weight:800;padding:8px 0;';
-          done.textContent = upgCat === 'all' ? '🎉 Tüm normal yükseltmeleri tamamladın!' : '✅ Bu bölümdeki tüm yükseltmeler alındı!';
-          p.appendChild(done);
-        }
+        p.appendChild(grid);
+      } else if (activeTab === 'luck') {
+        p.innerHTML = '';
+        const luckList = UPGRADES.filter(u => u.type === 'luck').sort((a, b) => a.cost - b.cost);
+        const upgLuckSum = luckList.filter(u => hasU(u.id)).reduce((a, u) => a + u.val, 0);
+        const rbLuckSum = (hasRT('rt_luck') ? 1.5 : 0) + (hasRT('rt_luck2') ? 2.5 : 0) + (hasRT('rt_luck3') ? 5.0 : 0);
+        const boughtLuck = luckList.filter(u => hasU(u.id)).length;
+        const hero = document.createElement('div');
+        hero.className = 'luck-hero';
+        hero.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:900;font-size:.98rem;color:#4ade80;">🍀 Aktif Şans: x${getLuckMult().toFixed(2)}</span>
+            <span style="font-size:.7rem;color:var(--muted);">Maks: 60x</span>
+          </div>
+          <div style="font-size:.72rem;color:var(--text);">
+            Taban <b>1.00x</b> • Şans Sv. <b>+${getLuckLvBonus().toFixed(2)}x</b> • Skin <b>+${getSkinLuck().toFixed(2)}x</b> • Yükseltme <b>+${upgLuckSum.toFixed(2)}x</b> • Rebirth <b>+${rbLuckSum.toFixed(2)}x</b>
+            ${rt.buffs.luckTime > 0 ? ` • Boost <b>x${rt.buffs.luckMult}</b>` : ''}
+          </div>
+          <div class="section-head" style="margin-top:4px;"><span>🎲 Şans Yükseltmeleri</span><span>${boughtLuck}/${luckList.length}</span></div>
+        `;
+        p.appendChild(hero);
+        const grid = document.createElement('div');
+        grid.className = 'upg-grid';
+        luckList.forEach(u => {
+          const bought = hasU(u.id);
+          const ok = !bought && state.doner >= u.cost;
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.id = 'lk-' + u.id;
+          btn.className = 'upg-btn ' + (bought ? 'bought' : (ok ? 'ready' : 'locked-upg'));
+          btn.disabled = bought || !ok;
+          btn.innerHTML = `<div class="u-left"><span class="u-ico">${u.icon}</span><div><div class="u-name">${u.name}</div><div class="u-desc">${u.desc}</div></div></div><div class="u-cost">${bought ? '✅ ALINDI' : `💰 ${fmt(u.cost)}`}</div>`;
+          btn.onclick = () => {
+            if (bought || state.doner < u.cost) return;
+            state.doner -= u.cost; state.upgrades.push(u.id);
+            tone(720, .2, 'triangle', .11, 1120); toast(`${u.icon} ${u.name} alındı! Şans: x${getLuckMult().toFixed(2)}`);
+            save(); renderTab(); updateHud();
+          };
+          grid.appendChild(btn);
+        });
+        p.appendChild(grid);
       } else if (activeTab === 'branches') {
         p.innerHTML = `<div class="section-head"><span>🏙️ Döner İmparatorluğu (Pasif Gelir)</span><span style="color:var(--good);">+${fmt(getPassiveDps())}/sn</span></div>`;
         const addBranchGroup = (title, cls, list) => {
@@ -1780,13 +1850,13 @@
         [['core', '💎 Temel Elmas Yükseltmeleri'], ['adv', '⚡ İleri Elmas Güçlendirmeleri']].forEach(([grp, label]) => {
           const gh = document.createElement('div');
           gh.className = 'rarity-group-head r-divine';
-          const items = REBIRTH_TREE.filter(n => n.grp === grp);
+          const items = REBIRTH_TREE.filter(n => n.grp === grp).sort((a, b) => a.cost - b.cost);
           gh.innerHTML = `<span>${label}</span><span>${items.filter(n => hasRT(n.id)).length} / ${items.length}</span>`;
           p.appendChild(gh);
           items.forEach(n => {
             const bought = hasRT(n.id), reqOk = n.req();
             const btn = document.createElement('button');
-            btn.type = 'button'; btn.className = 'upg-btn' + (!bought && reqOk && state.diamonds >= n.cost ? ' ready' : '');
+            btn.type = 'button'; btn.className = 'upg-btn ' + (bought ? 'bought' : (!bought && reqOk && state.diamonds >= n.cost ? 'ready' : 'locked-upg'));
             btn.disabled = bought || !reqOk || state.diamonds < n.cost;
             btn.innerHTML = `<div class="u-left"><span class="u-ico">${n.icon}</span><div><div class="u-name">${n.name} ${bought ? '✅' : ''}</div><div class="u-desc">${n.desc}</div></div></div><div class="u-cost">${bought ? 'Alındı' : `💎 ${n.cost}`}</div>`;
             btn.onclick = () => {
@@ -1869,6 +1939,11 @@
       document.getElementById('dlSub').textContent = `Taban +${(1 + (state.donerLv - 1) * 1.5).toFixed(1)} • Oto ${getAutoRate()}/sn`;
       const udb = document.getElementById('upgradeDonerBtn');
       udb.textContent = `🍖 ${fmt(dc)}`; udb.disabled = state.doner < dc;
+      const lc = getLuckCost();
+      document.getElementById('llTitle').textContent = `🍀 Sv. ${state.luckLv || 1} Şans`;
+      document.getElementById('llSub').textContent = `+${getLuckLvBonus().toFixed(2)}x • Top x${getLuckMult().toFixed(2)}`;
+      const ulb = document.getElementById('upgradeLuckBtn');
+      ulb.textContent = `🍀 ${fmt(lc)}`; ulb.disabled = state.doner < lc;
 
       const sk = SKINS.find(x => x.id === state.equippedSkin) || SKINS[0];
       if (sk.id !== lastSkinKey) {
@@ -1902,7 +1977,9 @@
       document.getElementById('boostCount').textContent = state.boosts.length;
       const qDone = (state.quests || []).filter(q => q.progress >= q.target).length;
       document.getElementById('questCount').textContent = `${qDone}/3`;
-      const upgReady = UPGRADES.filter(u => !hasU(u.id) && state.doner >= u.cost).length;
+      const upgReady = UPGRADES.filter(u => u.type !== 'luck' && !hasU(u.id) && state.doner >= u.cost).length;
+      const luckReady = UPGRADES.filter(u => u.type === 'luck' && !hasU(u.id) && state.doner >= u.cost).length;
+      const lb = document.getElementById('luckBadge'); if (lb) { lb.style.display = luckReady ? 'inline-block' : 'none'; lb.textContent = luckReady; }
       const ub = document.getElementById('upgBadge'); ub.style.display = upgReady ? 'inline-block' : 'none'; ub.textContent = upgReady;
       document.getElementById('rbBadge').style.display = state.runDoner >= getRebirthTarget() ? 'inline-block' : 'none';
 
@@ -1915,20 +1992,39 @@
           if (b1) b1.disabled = locked || !ok(1); if (b3) b3.disabled = locked || !ok(3); if (b5) b5.disabled = locked || !ok(5);
         });
       } else if (activeTab === 'upgrades') {
-        UPGRADES.forEach(u => {
+        UPGRADES.filter(u => u.type !== 'luck').forEach(u => {
           const el = document.getElementById('up-' + u.id); if (!el) return;
-          const ok = state.doner >= u.cost; el.disabled = !ok; el.classList.toggle('ready', ok);
+          const bought = hasU(u.id);
+          const ok = !bought && state.doner >= u.cost;
+          el.disabled = bought || !ok;
+          el.classList.toggle('bought', bought);
+          el.classList.toggle('ready', ok);
+          el.classList.toggle('locked-upg', !bought && !ok);
+        });
+      } else if (activeTab === 'luck') {
+        UPGRADES.filter(u => u.type === 'luck').forEach(u => {
+          const el = document.getElementById('lk-' + u.id); if (!el) return;
+          const bought = hasU(u.id);
+          const ok = !bought && state.doner >= u.cost;
+          el.disabled = bought || !ok;
+          el.classList.toggle('bought', bought);
+          el.classList.toggle('ready', ok);
+          el.classList.toggle('locked-upg', !bought && !ok);
         });
       } else if (activeTab === 'branches') {
         BRANCHES.forEach(b => {
           const el = document.getElementById('br-' + b.id); if (!el) return;
           const ok = state.rebirths >= (b.reqR || 0) && state.doner >= getBranchCost(b);
-          el.disabled = !ok; el.classList.toggle('ready', ok);
+          el.disabled = !ok; el.classList.toggle('ready', ok); el.classList.toggle('locked-upg', !ok);
         });
         BRANCH_UPGRADES.forEach(u => {
           const el = document.getElementById('bu-' + u.id); if (!el) return;
-          const ok = state.rebirths >= (u.reqR || 0) && state.doner >= u.cost;
-          el.disabled = !ok; el.classList.toggle('ready', ok);
+          const bought = hasBU(u.id);
+          const ok = !bought && state.rebirths >= (u.reqR || 0) && state.doner >= u.cost;
+          el.disabled = bought || !ok;
+          el.classList.toggle('bought', bought);
+          el.classList.toggle('ready', ok);
+          el.classList.toggle('locked-upg', !bought && !ok);
         });
       } else if (activeTab === 'rebirth' && document.getElementById('rbDm')) {
         const tgt = getRebirthTarget();
@@ -2185,6 +2281,12 @@
       state.doner -= c; state.donerLv++; tone(580, .16, 'triangle', .1, 880);
       save(); updateHud();
     };
+    document.getElementById('upgradeLuckBtn').onclick = () => {
+      const c = getLuckCost(); if (state.doner < c) return;
+      state.doner -= c; state.luckLv = (state.luckLv || 1) + 1; tone(700, .16, 'triangle', .1, 1080);
+      save(); updateHud();
+      if (activeTab === 'luck' || activeTab === 'crates') renderTab();
+    };
     document.getElementById('fmBuyBtn').onclick = () => {
       if (!rt.market || state.doner < rt.market.cost) { toast('Yetersiz döner!'); return; }
       state.doner -= rt.market.cost; rt.market.run(); rt.market = null;
@@ -2312,6 +2414,13 @@
           document.getElementById('themeBtn').textContent = THEME_NAMES[state.theme] || '🎨 Tema';
           document.getElementById('authScreen').style.display = 'none';
           document.getElementById('gameScreen').classList.add('active');
+          const awaySec = Math.min(3600 * 6, Math.floor((Date.now() - (state.lastSaved || Date.now())) / 1000));
+          const offGain = awaySec >= 60 ? getPassiveDps() * awaySec * 0.5 : 0;
+          if (offGain > 5) {
+            addDoner(offGain);
+            const bx = openModal(`<div class="reveal-tag">☕ HOŞ GELDİN!</div><div style="font-size:2.4rem;">🏙️</div><div style="font-weight:900;">${Math.floor(awaySec / 60)} dk yoktun</div><div style="color:var(--good);font-weight:800;">Şubelerin +${fmt(offGain)} döner kazandı!</div><button class="btn-primary" id="mOk" type="button">Süper!</button>`);
+            bx.querySelector('#mOk').onclick = closeModal;
+          }
           renderTab(); updateHud(); lastFrame = performance.now();
           if (rafId) cancelAnimationFrame(rafId);
           rafId = requestAnimationFrame(loop);
