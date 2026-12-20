@@ -179,7 +179,7 @@
       .layout { display: block; padding: 8px; padding-bottom: 84px; }
       .stage-panel { position: relative !important; top: auto !important; margin-bottom: 10px; }
       .shop-panel { overflow: visible !important; height: auto !important; max-height: none !important; min-height: 0 !important; display: block !important; }
-      .tab-bar { position: sticky; top: 0; z-index: 90; backdrop-filter: blur(8px); -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
+      .tab-bar { position: sticky; top: 0; z-index: 90; background: #140d0a !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
       .tab-body { overflow: visible !important; overflow-y: visible !important; overflow-x: visible !important; overscroll-behavior: auto !important; flex: none !important; height: auto !important; max-height: none !important; touch-action: pan-y; }
       .filter-pill { padding: 10px 14px; font-size: 0.86rem; }
       .upg-btn .u-name { font-size: 0.90rem; }
@@ -295,7 +295,7 @@
     }
     .tab-bar {
       display: flex; overflow-x: auto; gap: 4px; padding: 8px;
-      background: rgba(0,0,0,.85); border-bottom: 1px solid var(--border);
+      background: #140d0a; border-bottom: 1px solid var(--border);
       -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y;
     }
     .tab-btn {
@@ -589,7 +589,7 @@
     .flame.f4 { height: 134px; width: 40px; animation-delay: 0.25s; animation-duration: 1.02s; }
     .flame.f5 { height: 88px; animation-delay: 0.12s; animation-duration: 0.72s; }
     body.fever-active .fire-backdrop { transform: translateX(-50%) scale(1.12, 1.18); }
-    body.perf-mode .flame { animation: none !important; }
+    body.perf-mode .flame, body.is-scrolling .flame, body.is-scrolling .golden-durum { animation-play-state: paused !important; }
     .doner-stage #donerBtn { position: relative; z-index: 2; }
     @keyframes flameFlicker {
       0% { transform: scaleY(0.92) scaleX(0.95) rotate(-2deg); opacity: 0.86; }
@@ -824,7 +824,7 @@
     try {
       // Sadece eski (v9 öncesi) kayıt anahtarlarını temizle; ACTIVE_KEY korunur
       Object.keys(localStorage).forEach(k => {
-        if (k !== STORAGE_KEY && k !== ACTIVE_KEY && k !== 'donerClicker_del_donercan_v1' && k !== 'donerClicker_force_r1_v1' && /donerclicker/i.test(k)) {
+        if (k !== STORAGE_KEY && k !== ACTIVE_KEY && k !== 'donerClicker_del_donercan_v1' && /donerclicker/i.test(k)) {
           localStorage.removeItem(k);
         }
       });
@@ -841,19 +841,6 @@
         const actNorm = act.toLocaleLowerCase('tr').replace(/ö/g, 'o').replace(/\s+/g, '');
         if (actNorm === 'donercan') localStorage.removeItem(ACTIVE_KEY);
         localStorage.setItem('donerClicker_del_donercan_v1', '1');
-      }
-      // Tek seferlik: tüm mevcut hesapları Rebirth 1 (R1) seviyesine al
-      if (!localStorage.getItem('donerClicker_force_r1_v1')) {
-        const dbR1 = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
-        let rChanged = false;
-        Object.keys(dbR1).forEach(k => {
-          if (dbR1[k] && dbR1[k].state) {
-            dbR1[k].state.rebirths = 1;
-            rChanged = true;
-          }
-        });
-        if (rChanged) localStorage.setItem(STORAGE_KEY, JSON.stringify(dbR1));
-        localStorage.setItem('donerClicker_force_r1_v1', '1');
       }
     } catch {}
     const THEMES = ['', 'theme-neon', 'theme-royal'];
@@ -1099,26 +1086,40 @@
     const writeDB = (db) => {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch {}
     };
+    const uniqArr = (arr) => Array.isArray(arr) ? [...new Set(arr.filter(x => typeof x === 'string' && x))] : [];
     const normalize = (raw) => {
       const d = defaultState();
       const s = { ...d, ...(raw || {}) };
       s.workers = { ...(raw?.workers || {}) };
       s.branches = { ...(raw?.branches || {}) };
-      s.upgrades = Array.isArray(raw?.upgrades) ? raw.upgrades : [];
-      s.branchUpgrades = Array.isArray(raw?.branchUpgrades) ? raw.branchUpgrades : [];
-      s.skins = Array.isArray(raw?.skins) && raw.skins.length ? raw.skins : ['sk_classic'];
+      s.upgrades = uniqArr(raw?.upgrades);
+      s.branchUpgrades = uniqArr(raw?.branchUpgrades);
+      s.skins = Array.isArray(raw?.skins) && raw.skins.length ? [...new Set(raw.skins)] : ['sk_classic'];
       if (!s.skins.includes(s.equippedSkin)) s.equippedSkin = s.skins[0];
       s.luckLv = Math.max(1, Math.floor(Number(raw?.luckLv) || 1));
-      s.rebirthTree = Array.isArray(raw?.rebirthTree) ? raw.rebirthTree : [];
+      s.donerLv = Math.max(1, Math.floor(Number(raw?.donerLv) || 1));
+      s.rebirthTree = uniqArr(raw?.rebirthTree);
       s.boosts = Array.isArray(raw?.boosts) ? raw.boosts : [];
-      s.badges = Array.isArray(raw?.badges) ? raw.badges : [];
+      s.badges = uniqArr(raw?.badges);
       return s;
     };
     const save = () => {
       if (!user) return;
       state.lastSaved = Date.now();
       const db = readDB();
-      db[user] = { pass: (db[user] && db[user].pass !== undefined ? String(db[user].pass) : ''), state };
+      const dbKey = findUserKey(db, user) || user;
+      user = dbKey;
+      const existingPass = (db[dbKey] && db[dbKey].pass !== undefined) ? String(db[dbKey].pass) : '';
+      const safeState = {
+        ...state,
+        upgrades: uniqArr(state.upgrades),
+        branchUpgrades: uniqArr(state.branchUpgrades),
+        rebirthTree: uniqArr(state.rebirthTree),
+        badges: uniqArr(state.badges),
+        workers: { ...(state.workers || {}) },
+        branches: { ...(state.branches || {}) }
+      };
+      db[dbKey] = { pass: existingPass, state: safeState };
       writeDB(db);
     };
 
@@ -1141,7 +1142,7 @@
       return Math.floor(REBIRTH_COSTS[REBIRTH_COSTS.length - 1] * Math.pow(35, state.rebirths - REBIRTH_COSTS.length + 1));
     };
     const getDonerCost = () => Math.floor(450 * Math.pow(2.60, state.donerLv - 1));
-    const getLuckCost = () => Math.floor(600 * Math.pow(2.45, (state.luckLv || 1) - 1));
+    const getLuckCost = () => Math.floor(2500 * Math.pow(3.10, (state.luckLv || 1) - 1));
     const getLuckLvBonus = () => ((state.luckLv || 1) - 1) * 0.35;
     const getWorkerStars = (cnt) => cnt >= 60 ? 3 : cnt >= 25 ? 2 : cnt >= 8 ? 1 : 0;
 
@@ -1198,7 +1199,9 @@
     const getBranchCost = (b) => {
       let disc = hasU('u_indirim') ? 0.85 : 1;
       BRANCH_UPGRADES.filter(u => u.type === 'disc' && hasBU(u.id)).forEach(u => disc *= (1 - u.val));
-      return Math.floor(b.baseCost * Math.pow(1.46, state.branches[b.id] || 0) * Math.max(0.45, disc));
+      const lv = state.branches[b.id] || 0;
+      const stepScale = Math.pow(1.62, lv) * (1 + lv * 0.08);
+      return Math.floor(b.baseCost * stepScale * Math.max(0.45, disc));
     };
     const getPassiveDps = () => {
       let dps = 0;
@@ -1707,8 +1710,10 @@
           btn.disabled = bought || !ok;
           btn.innerHTML = `<div class="u-left"><span class="u-ico">${u.icon}</span><div><div class="u-name">${u.name}</div><div class="u-desc">${u.desc}</div></div></div><div class="u-cost">${bought ? '✅ ALINDI' : `💰 ${fmt(u.cost)}`}</div>`;
           btn.onclick = () => {
-            if (bought || state.doner < u.cost) return;
-            state.doner -= u.cost; state.upgrades.push(u.id);
+            if (hasU(u.id) || state.doner < u.cost) return;
+            state.doner -= u.cost;
+            if (!Array.isArray(state.upgrades)) state.upgrades = [];
+            if (!state.upgrades.includes(u.id)) state.upgrades.push(u.id);
             tone(600, .18, 'triangle', .1, 900); toast(`${u.icon} ${u.name} alındı!`);
             save(); renderTab(); updateHud();
           };
@@ -1746,8 +1751,10 @@
           btn.disabled = bought || !ok;
           btn.innerHTML = `<div class="u-left"><span class="u-ico">${u.icon}</span><div><div class="u-name">${u.name}</div><div class="u-desc">${u.desc}</div></div></div><div class="u-cost">${bought ? '✅ ALINDI' : `💰 ${fmt(u.cost)}`}</div>`;
           btn.onclick = () => {
-            if (bought || state.doner < u.cost) return;
-            state.doner -= u.cost; state.upgrades.push(u.id);
+            if (hasU(u.id) || state.doner < u.cost) return;
+            state.doner -= u.cost;
+            if (!Array.isArray(state.upgrades)) state.upgrades = [];
+            if (!state.upgrades.includes(u.id)) state.upgrades.push(u.id);
             tone(720, .2, 'triangle', .11, 1120); toast(`${u.icon} ${u.name} alındı! Şans: x${getLuckMult().toFixed(2)}`);
             save(); renderTab(); updateHud();
           };
@@ -1796,10 +1803,10 @@
           btn.disabled = !ok;
           btn.innerHTML = `<div class="u-left"><span class="u-ico">${locked ? '🔒' : u.icon}</span><div><div class="u-name">${u.name}${u.reqR ? ` (R${u.reqR}+)` : ''}</div><div class="u-desc">${locked ? `${u.reqR} Rebirth gerekli • ${u.desc}` : u.desc}</div></div></div><div class="u-cost">${locked ? `♻️ R${u.reqR}` : `💰 ${fmt(u.cost)}`}</div>`;
           btn.onclick = () => {
-            if (locked || state.doner < u.cost) return;
+            if (locked || hasBU(u.id) || state.doner < u.cost) return;
             state.doner -= u.cost;
             if (!Array.isArray(state.branchUpgrades)) state.branchUpgrades = [];
-            state.branchUpgrades.push(u.id);
+            if (!state.branchUpgrades.includes(u.id)) state.branchUpgrades.push(u.id);
             tone(640, .18, 'triangle', .1, 960); toast(`${u.icon} ${u.name} alındı!`);
             save(); renderTab(); updateHud();
           };
@@ -2020,20 +2027,30 @@
           const el = document.getElementById('up-' + u.id); if (!el) return;
           const bought = hasU(u.id);
           const ok = !bought && state.doner >= u.cost;
-          el.disabled = bought || !ok;
-          el.classList.toggle('bought', bought);
-          el.classList.toggle('ready', ok);
-          el.classList.toggle('locked-upg', !bought && !ok);
+          const wantDis = bought || !ok;
+          if (el.disabled !== wantDis) el.disabled = wantDis;
+          const mode = bought ? 'b' : (ok ? 'r' : 'l');
+          if (el.dataset.st !== mode) {
+            el.dataset.st = mode;
+            el.classList.toggle('bought', bought);
+            el.classList.toggle('ready', ok);
+            el.classList.toggle('locked-upg', !bought && !ok);
+          }
         });
       } else if (activeTab === 'luck') {
         UPGRADES.filter(u => u.type === 'luck').forEach(u => {
           const el = document.getElementById('lk-' + u.id); if (!el) return;
           const bought = hasU(u.id);
           const ok = !bought && state.doner >= u.cost;
-          el.disabled = bought || !ok;
-          el.classList.toggle('bought', bought);
-          el.classList.toggle('ready', ok);
-          el.classList.toggle('locked-upg', !bought && !ok);
+          const wantDis = bought || !ok;
+          if (el.disabled !== wantDis) el.disabled = wantDis;
+          const mode = bought ? 'b' : (ok ? 'r' : 'l');
+          if (el.dataset.st !== mode) {
+            el.dataset.st = mode;
+            el.classList.toggle('bought', bought);
+            el.classList.toggle('ready', ok);
+            el.classList.toggle('locked-upg', !bought && !ok);
+          }
         });
       } else if (activeTab === 'branches') {
         BRANCHES.forEach(b => {
@@ -2165,7 +2182,7 @@
       }
 
       rt.uiTimer += dt;
-      if (rt.uiTimer >= 0.16) { rt.uiTimer = 0; updateHud(); checkBadges(); }
+      if (rt.uiTimer >= 0.25) { if (!rt.scrolling) { rt.uiTimer = 0; updateHud(); checkBadges(); } else { rt.uiTimer = 0.12; } }
       rt.saveTimer += dt;
       if (rt.saveTimer >= 6) { rt.saveTimer = 0; save(); }
       if (!rt.goldTimer) rt.goldTimer = 60 + Math.random() * 25;
@@ -2408,20 +2425,25 @@
       document.getElementById('gameScreen').classList.remove('active');
       document.getElementById('authPass').value = '';
       document.getElementById('authScreen').style.display = 'flex';
-      const stBtn = document.getElementById('scrollTopBtn');
+      renderChips();
+    };
+    const stBtn = document.getElementById('scrollTopBtn');
+    let scrollTimer = null;
+    let lastScrollShow = false;
+    const tbScrollEl = document.querySelector('.tab-body');
     const toggleScrollBtn = () => {
-      const tb = document.querySelector('.tab-body');
-      const y = window.scrollY || document.documentElement.scrollTop || (tb ? tb.scrollTop : 0);
-      if (stBtn) stBtn.classList.toggle('show', y > 220);
+      if (!rt.scrolling) { rt.scrolling = true; document.body.classList.add('is-scrolling'); }
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => { rt.scrolling = false; document.body.classList.remove('is-scrolling'); }, 180);
+      const y = window.scrollY || document.documentElement.scrollTop || (tbScrollEl ? tbScrollEl.scrollTop : 0);
+      const show = y > 220;
+      if (stBtn && show !== lastScrollShow) { lastScrollShow = show; stBtn.classList.toggle('show', show); }
     };
     window.addEventListener('scroll', toggleScrollBtn, { passive: true });
-    document.querySelector('.tab-body')?.addEventListener('scroll', toggleScrollBtn, { passive: true });
+    tbScrollEl?.addEventListener('scroll', toggleScrollBtn, { passive: true });
     if (stBtn) stBtn.onclick = () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      const tb = document.querySelector('.tab-body');
-      if (tb) tb.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-    renderChips();
+      if (tbScrollEl) tbScrollEl.scrollTo({ top: 0, behavior: 'smooth' });
     };
     document.getElementById('resetBtn').onclick = () => {
       const bx = openModal(`<div class="reveal-tag">🗑️ HESABI SIFIRLA</div><div style="font-size:.82rem;"><b>${user}</b> hesabındaki tüm ilerleme silinecek! Emin misin?</div><div style="display:flex;gap:8px;"><button class="btn-primary" id="rYes" type="button" style="background:#ef4444;color:#fff;">Evet, Sıfırla</button><button class="btn-ghost" id="mOk" type="button">Vazgeç</button></div>`);
@@ -2430,6 +2452,7 @@
     };
     document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target.id === 'modalOverlay' && !modalSkipFn) closeModal(); });
     window.addEventListener('pagehide', save);
+    window.addEventListener('beforeunload', save);
     window.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
     renderChips();
     // Tarayıcı sekmeyi yenilerse oyuncuyu oyundan atmadan kaldığı hesaptan devam et
