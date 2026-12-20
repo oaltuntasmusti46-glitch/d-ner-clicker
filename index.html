@@ -51,12 +51,13 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0; padding: 0; height: 100%;
+      margin: 0; padding: 0; min-height: 100%;
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       color: var(--text);
       background: radial-gradient(circle at 30% 15%, var(--bg2), var(--bg1) 70%);
-      overflow-x: hidden;
-      touch-action: manipulation;
+      overflow-x: clip;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y manipulation;
     }
     button { font-family: inherit; color: inherit; cursor: pointer; }
     button:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.5); }
@@ -142,7 +143,7 @@
     /* ══════════════════════════════════════════════════════
        3. ÜST BAR & ANA YERLEŞİM
        ══════════════════════════════════════════════════════ */
-    #gameScreen { display: none; min-height: 100vh; flex-direction: column; }
+    #gameScreen { display: none; min-height: 100vh; min-height: 100dvh; flex-direction: column; }
     #gameScreen.active { display: flex; }
 
     .topbar {
@@ -173,8 +174,28 @@
       .shop-panel { height: calc(100vh - 80px); max-height: calc(100vh - 80px); }
     }
     @media (max-width: 860px) {
-      .layout { grid-template-columns: 1fr; padding: 8px; gap: 10px; }
+      html, body { height: auto !important; overflow-y: auto !important; overflow-x: clip !important; overscroll-behavior-y: auto !important; }
+      #gameScreen { height: auto !important; overflow: visible !important; }
+      .layout { display: block; padding: 8px; padding-bottom: 84px; }
+      .stage-panel { position: relative !important; top: auto !important; margin-bottom: 10px; }
+      .shop-panel { overflow: visible !important; height: auto !important; max-height: none !important; min-height: 0 !important; display: block !important; }
+      .tab-bar { position: sticky; top: 0; z-index: 90; backdrop-filter: blur(8px); -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
+      .tab-body { overflow: visible !important; overflow-y: visible !important; overflow-x: visible !important; overscroll-behavior: auto !important; flex: none !important; height: auto !important; max-height: none !important; touch-action: pan-y; }
+      .filter-pill { padding: 10px 14px; font-size: 0.86rem; }
+      .upg-btn .u-name { font-size: 0.90rem; }
+      .upg-btn .u-desc { font-size: 0.76rem; }
+      .upg-btn .u-cost { font-size: 0.82rem; }
+      .topbar { position: relative !important; top: auto !important; }
     }
+    #scrollTopBtn {
+      position: fixed; right: 14px; bottom: 16px; z-index: 220;
+      display: none; align-items: center; gap: 5px;
+      padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(254,240,138,.65);
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #1c0f06; font-weight: 900; font-size: 0.82rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,.45); cursor: pointer;
+    }
+    #scrollTopBtn.show { display: inline-flex; }
 
     /* ══════════════════════════════════════════════════════
        4. SOL PANEL: DÖNER SAHNESİ & BARLAR
@@ -274,11 +295,12 @@
     }
     .tab-bar {
       display: flex; overflow-x: auto; gap: 4px; padding: 8px;
-      background: rgba(0,0,0,.28); border-bottom: 1px solid var(--border);
+      background: rgba(0,0,0,.85); border-bottom: 1px solid var(--border);
+      -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y;
     }
     .tab-btn {
-      flex: 1 0 auto; padding: 8px 11px; border-radius: 10px; border: 1px solid transparent;
-      background: transparent; font-size: 0.78rem; font-weight: 800; color: var(--muted);
+      flex: 1 0 auto; padding: 10px 13px; border-radius: 11px; border: 1px solid transparent;
+      background: transparent; font-size: 0.84rem; font-weight: 800; color: var(--muted);
       display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap;
     }
     .tab-btn.active {
@@ -507,10 +529,11 @@
       background: rgba(15,10,8,.94); border: 1px solid var(--border); color: var(--text);
       box-shadow: 0 8px 22px rgba(0,0,0,.5); transition: opacity .25s;
     }
-    .pill-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0 8px; flex-shrink: 0; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 4px 0 10px; flex-shrink: 0; }
     .filter-pill {
-      padding: 5px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 800;
-      border: 1px solid var(--border); background: rgba(255,255,255,.06); color: var(--muted); cursor: pointer;
+      padding: 9px 14px; border-radius: 12px; font-size: 0.84rem; font-weight: 900;
+      border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.09); color: #f8fafc;
+      cursor: pointer; line-height: 1.15; min-height: 38px;
     }
     .filter-pill.active {
       background: linear-gradient(135deg, var(--accent), var(--accent2));
@@ -788,6 +811,7 @@
 
   <div id="toastBox"></div>
 
+  <button id="scrollTopBtn" type="button" aria-label="Yukarı çık">⬆️ Yukarı</button>
   <script>
   (() => {
     'use strict';
@@ -2384,7 +2408,20 @@
       document.getElementById('gameScreen').classList.remove('active');
       document.getElementById('authPass').value = '';
       document.getElementById('authScreen').style.display = 'flex';
-      renderChips();
+      const stBtn = document.getElementById('scrollTopBtn');
+    const toggleScrollBtn = () => {
+      const tb = document.querySelector('.tab-body');
+      const y = window.scrollY || document.documentElement.scrollTop || (tb ? tb.scrollTop : 0);
+      if (stBtn) stBtn.classList.toggle('show', y > 220);
+    };
+    window.addEventListener('scroll', toggleScrollBtn, { passive: true });
+    document.querySelector('.tab-body')?.addEventListener('scroll', toggleScrollBtn, { passive: true });
+    if (stBtn) stBtn.onclick = () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const tb = document.querySelector('.tab-body');
+      if (tb) tb.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    renderChips();
     };
     document.getElementById('resetBtn').onclick = () => {
       const bx = openModal(`<div class="reveal-tag">🗑️ HESABI SIFIRLA</div><div style="font-size:.82rem;"><b>${user}</b> hesabındaki tüm ilerleme silinecek! Emin misin?</div><div style="display:flex;gap:8px;"><button class="btn-primary" id="rYes" type="button" style="background:#ef4444;color:#fff;">Evet, Sıfırla</button><button class="btn-ghost" id="mOk" type="button">Vazgeç</button></div>`);
