@@ -1522,17 +1522,52 @@
       }
       const dup = state.skins.includes(won.id);
       if (!dup) { state.skins.push(won.id); state.equippedSkin = won.id; lastSkinKey = ''; }
-      else { const ref = sc.dmCost ? 15000000 : Math.floor(sc.cost * 0.45); state.doner += ref; toast(`Tekrar skin: +${fmt(ref)} döner iade!`); }
+      else { const ref = sc.dmCost ? 15000000 : Math.floor(sc.cost * 0.45); state.doner += ref; }
+      const rollSkin = () => {
+        let rr = Math.random() * sum, pickId = Object.keys(sc.weights)[0];
+        for (const [k, v] of Object.entries(sc.weights)) { if (rr <= v) { pickId = k; break; } rr -= v; }
+        let skPick = SKINS.find(x => x.id === pickId);
+        if (!skPick) {
+          const sp = SKINS.filter(x => x.rarity === pickId);
+          skPick = sp.length ? sp[Math.floor(Math.random() * sp.length)] : SKINS[0];
+        }
+        return skPick;
+      };
+      const TOTAL = 28, WIN_I = 22;
+      const items = Array.from({ length: TOTAL }, (_, i) => i === WIN_I ? won : rollSkin());
+      const finish = () => {
+        if (dup) toast(`Tekrar skin: +${fmt(sc.dmCost ? 15000000 : Math.floor(sc.cost * 0.45))} döner iade!`);
+        const bx = openModal(`
+          <div class="reveal-tag">${RARITIES[won.rarity].label.toUpperCase()} SKİN${dup ? ' (TEKRAR)' : ''}</div>
+          <div style="font-size:3.6rem;">${won.icon}</div>
+          <div style="font-size:1.3rem;font-weight:900;">${won.name}</div>
+          <div style="font-size:.86rem;color:#fde047;font-weight:800;">Tüm Kazanç x${(1 + won.mult).toFixed(2)} • 🍀 +${(won.luck || 0).toFixed(2)}x Şans</div>
+          <button class="btn-primary" id="mOk" type="button">Harika!</button>
+        `, RARITIES[won.rarity].cls + (won.rarity === 'mutlak' ? ' epic-glow' : ''));
+        bx.querySelector('#mOk').onclick = closeModal;
+        if (!dup && ['secret','divine','eternal','mutlak'].includes(won.rarity)) shockwave('#ff4d8d');
+        tone(840, .25, 'triangle', .12, 1260);
+      };
       const bx = openModal(`
-        <div class="reveal-tag">${RARITIES[won.rarity].label.toUpperCase()} SKİN${dup ? ' (TEKRAR)' : ''}</div>
-        <div style="font-size:3.6rem;">${won.icon}</div>
-        <div style="font-size:1.3rem;font-weight:900;">${won.name}</div>
-        <div style="font-size:.86rem;color:#fde047;font-weight:800;">Tüm Kazanç x${(1 + won.mult).toFixed(2)} • 🍀 +${(won.luck || 0).toFixed(2)}x Şans</div>
-        <button class="btn-primary" id="mOk" type="button">Harika!</button>
-      `, RARITIES[won.rarity].cls + (won.rarity === 'mutlak' ? ' epic-glow' : ''));
-      bx.querySelector('#mOk').onclick = closeModal;
-      if (!dup && ['secret','divine','eternal','mutlak'].includes(won.rarity)) shockwave('#ff4d8d');
-      tone(660, .25, 'triangle', .12, 1040);
+        <div class="reveal-tag">${sc.icon} ${sc.name.toUpperCase()} AÇILIYOR...</div>
+        <div class="csgo-vp" id="csVp"><div class="csgo-needle"></div><div class="csgo-strip" id="csSt">
+          ${items.map(it => `<div class="csgo-card ${RARITIES[it.rarity].cls}"><div class="ci">${it.icon}</div><div class="cn">${it.name}</div><div class="cr">${RARITIES[it.rarity].label}</div></div>`).join('')}
+        </div></div>
+        <button class="btn-ghost" id="mSkip" type="button">⏭️ Hızlı Geç</button>
+      `, RARITIES[sc.rarity].cls);
+      bx.querySelector('#mSkip').onclick = finish;
+      modalSkipFn = finish;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const vp = document.getElementById('csVp'), st = document.getElementById('csSt');
+        if (!st || !vp) return;
+        const tx = Math.round(-(WIN_I * 106 + 12 + 49 - vp.clientWidth / 2) + (Math.random() - .5) * 34);
+        st.style.transition = 'transform 3.4s cubic-bezier(.18,.74,.22,1)';
+        st.style.transform = `translate3d(${tx}px,0,0)`;
+      }));
+      let t = 0, gap = 110;
+      const tick = () => { if (!modalSkipFn || t > 3100) return; tone(460 + Math.random() * 80, .025, 'triangle', .022); t += gap; gap = Math.min(280, gap * 1.1); modalTick = setTimeout(tick, gap); };
+      modalTick = setTimeout(tick, 110);
+      modalTimer = setTimeout(finish, 3650);
       save(); renderTab(); updateHud();
     };
 
