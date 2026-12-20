@@ -751,10 +751,41 @@
        1. YAPILANDIRMA & VERİ TABLOLARI
        ══════════════════════════════════════════════════════ */
     const STORAGE_KEY = 'donerClicker_v9_db';
+    const ACTIVE_KEY = 'donerClicker_v9_active';
     try {
+      // Sadece eski (v9 öncesi) kayıt anahtarlarını temizle; ACTIVE_KEY korunur
       Object.keys(localStorage).forEach(k => {
-        if (k !== STORAGE_KEY && /donerclicker/i.test(k)) localStorage.removeItem(k);
+        if (k !== STORAGE_KEY && k !== ACTIVE_KEY && k !== 'donerClicker_del_donercan_v1' && k !== 'donerClicker_force_r1_v1' && /donerclicker/i.test(k)) {
+          localStorage.removeItem(k);
+        }
       });
+      // Tek seferlik: yalnızca "dönercan" / "donercan" hesabını kayıtlardan sil
+      if (!localStorage.getItem('donerClicker_del_donercan_v1')) {
+        const db0 = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+        let changed = false;
+        Object.keys(db0).forEach(k => {
+          const norm = k.toLocaleLowerCase('tr').replace(/ö/g, 'o').replace(/\s+/g, '');
+          if (norm === 'donercan') { delete db0[k]; changed = true; }
+        });
+        if (changed) localStorage.setItem(STORAGE_KEY, JSON.stringify(db0));
+        const act = localStorage.getItem(ACTIVE_KEY) || '';
+        const actNorm = act.toLocaleLowerCase('tr').replace(/ö/g, 'o').replace(/\s+/g, '');
+        if (actNorm === 'donercan') localStorage.removeItem(ACTIVE_KEY);
+        localStorage.setItem('donerClicker_del_donercan_v1', '1');
+      }
+      // Tek seferlik: tüm mevcut hesapları Rebirth 1 (R1) seviyesine al
+      if (!localStorage.getItem('donerClicker_force_r1_v1')) {
+        const dbR1 = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+        let rChanged = false;
+        Object.keys(dbR1).forEach(k => {
+          if (dbR1[k] && dbR1[k].state) {
+            dbR1[k].state.rebirths = 1;
+            rChanged = true;
+          }
+        });
+        if (rChanged) localStorage.setItem(STORAGE_KEY, JSON.stringify(dbR1));
+        localStorage.setItem('donerClicker_force_r1_v1', '1');
+      }
     } catch {}
     const THEMES = ['', 'theme-neon', 'theme-royal'];
     const THEME_NAMES = ['🔥 Klasik', '🌃 Neon', '👑 Altın'];
@@ -777,38 +808,38 @@
     };
 
     const WORKERS = [
-      { id: 'cirak',                name: 'Çırak',                      icon: '🧑‍🍳', rarity: 'common',    mult: 0.20,      weight: 1 },
-      { id: 'usta',                 name: 'Döner Ustası',               icon: '👨‍🍳', rarity: 'common',    mult: 0.45,      weight: 1 },
-      { id: 'makine',               name: 'Döner Makinesi',             icon: '⚙️',   rarity: 'rare',      mult: 1.5,       weight: 1 },
-      { id: 'mahalle',              name: 'Mahalle Dönercisi',          icon: '🏪',   rarity: 'rare',      mult: 3.2,       weight: 1 },
-      { id: 'gece',                 name: 'Gece Dönercisi',             icon: '🌙',   rarity: 'epic',      mult: 12,        weight: 1 },
-      { id: 'fabrika',              name: 'Döner Fabrikası',            icon: '🏭',   rarity: 'epic',      mult: 28,        weight: 1 },
-      { id: 'mega',                 name: 'Mega Dönerci',               icon: '🌋',   rarity: 'mythic',    mult: 95,        weight: 1 },
-      { id: 'iskender',             name: 'Efsane İskender Ustası',     icon: '👑',   rarity: 'mythic',    mult: 210,       weight: 1 },
-      { id: 'gizli_usta',           name: 'Gizli Altın Şiş Ustası',     icon: '🌌',   rarity: 'secret',    mult: 650,       weight: 3 },
-      { id: 'galaktik_durum',       name: 'Galaktik Dürüm Mimarı',      icon: '🪐',   rarity: 'secret',    mult: 1400,      weight: 1 },
-      { id: 'ilahi_doner',          name: 'İlahi Döner Tanrısı',        icon: '🌠',   rarity: 'divine',    mult: 12000,     weight: 3 },
-      { id: 'kiyamet_sefi',         name: 'Kıyamet Mangal Şefi',        icon: '☄️',   rarity: 'divine',    mult: 21000,     weight: 2 },
-      { id: 'zaman_donerci',        name: 'Zaman Bükücü Dönerci',       icon: '⏳',   rarity: 'divine',    mult: 36000,     weight: 2 },
-      { id: 'karadelik_usta',       name: 'Kara Delik Şiş Ustası',      icon: '🕳️',   rarity: 'divine',    mult: 58000,     weight: 1 },
-      { id: 'goksel_muhafiz',       name: 'Göksel Şiş Muhafızı',        icon: '🪽',   rarity: 'divine',    mult: 85000,     weight: 1 },
-      { id: 'ebedi_imp',            name: 'Ebedi Döner İmparatoru',     icon: '👑',   rarity: 'eternal',   mult: 420000,    weight: 3 },
-      { id: 'omega_yaratici',       name: 'Omega Döner Yaratıcısı',     icon: 'Ω',    rarity: 'eternal',   mult: 620000,    weight: 2 },
-      { id: 'astral_hukumdar',      name: 'Astral Döner Hükümdarı',     icon: '🌌',   rarity: 'eternal',   mult: 900000,    weight: 2 },
-      { id: 'sonsuz_mimar',         name: 'Sonsuzluk Döner Mimarı',     icon: '♾️',   rarity: 'eternal',   mult: 1300000,   weight: 1.5 },
-      { id: 'ilkel_lord',           name: 'İlkel Ocak Lordu',           icon: '🌋',   rarity: 'eternal',   mult: 1850000,   weight: 1 },
-      { id: 'tekillik_cekirdek',    name: 'Tekillik Döner Çekirdeği',   icon: '🌀',   rarity: 'eternal',   mult: 2600000,   weight: 1 },
-      { id: 'zirve_sef',            name: 'Zirve Evren Şefi',           icon: '🌟',   rarity: 'eternal',   mult: 3600000,   weight: 0.75 },
-      { id: 'yar_kivilcim',         name: 'Yaratılış Kıvılcımı',        icon: '✨🔥', rarity: 'genesis',   mult: 22000000,  weight: 4 },
-      { id: 'yar_mimar',            name: 'İlk Ocak Mimarı',            icon: '🌌🏗️', rarity: 'genesis',   mult: 42000000,  weight: 3 },
-      { id: 'yar_muhafiz',          name: 'Kozmik Yaratılış Muhafızı',  icon: '🪽👑', rarity: 'genesis',   mult: 75000000,  weight: 2 },
-      { id: 'yar_hukumdar',         name: 'Yaratılış Şiş Hükümdarı',    icon: '⚡🌟', rarity: 'genesis',   mult: 120000000, weight: 1.5 },
-      { id: 'mutlak_doner_tanrisi', name: 'Mutlak Yaratılış Dönercisi', icon: '👑✨', rarity: 'genesis',   mult: 180000000, weight: 0.6 },
-      { id: 'rb_usta',              name: 'Rebirth Şiş Ustası',         icon: '♻️🔪', rarity: 'rb_common', mult: 16000,     weight: 1, perm: true },
-      { id: 'rb_efsane_usta',       name: 'Rebirth Mangal Şefi',        icon: '♻️🔥', rarity: 'rb_rare',   mult: 75000,     weight: 1, perm: true },
-      { id: 'rb_imparator',         name: 'Rebirth Döner İmparatoru',   icon: '♻️👑', rarity: 'rb_epic',   mult: 420000,    weight: 1, perm: true },
-      { id: 'rb_hukumdar',          name: 'Rebirth Evren Hükümdarı',    icon: '♻️🪐', rarity: 'rb_legend', mult: 2200000,   weight: 1, perm: true },
-      { id: 'rb_tanri',             name: 'Mutlak Rebirth Tanrısı',     icon: '♻️🌌', rarity: 'rb_mythic', mult: 850000000, weight: 1, perm: true }
+      { id: 'cirak',                name: 'Çırak',                      icon: '🧑‍🍳', rarity: 'common',    mult: 0.15,      weight: 1 },
+      { id: 'usta',                 name: 'Döner Ustası',               icon: '👨‍🍳', rarity: 'common',    mult: 0.34,      weight: 1 },
+      { id: 'makine',               name: 'Döner Makinesi',             icon: '⚙️',   rarity: 'rare',      mult: 1.12,       weight: 1 },
+      { id: 'mahalle',              name: 'Mahalle Dönercisi',          icon: '🏪',   rarity: 'rare',      mult: 2.4,       weight: 1 },
+      { id: 'gece',                 name: 'Gece Dönercisi',             icon: '🌙',   rarity: 'epic',      mult: 9,        weight: 1 },
+      { id: 'fabrika',              name: 'Döner Fabrikası',            icon: '🏭',   rarity: 'epic',      mult: 21,        weight: 1 },
+      { id: 'mega',                 name: 'Mega Dönerci',               icon: '🌋',   rarity: 'mythic',    mult: 71,        weight: 1 },
+      { id: 'iskender',             name: 'Efsane İskender Ustası',     icon: '👑',   rarity: 'mythic',    mult: 158,       weight: 1 },
+      { id: 'gizli_usta',           name: 'Gizli Altın Şiş Ustası',     icon: '🌌',   rarity: 'secret',    mult: 488,       weight: 3 },
+      { id: 'galaktik_durum',       name: 'Galaktik Dürüm Mimarı',      icon: '🪐',   rarity: 'secret',    mult: 1050,      weight: 1 },
+      { id: 'ilahi_doner',          name: 'İlahi Döner Tanrısı',        icon: '🌠',   rarity: 'divine',    mult: 9000,     weight: 3 },
+      { id: 'kiyamet_sefi',         name: 'Kıyamet Mangal Şefi',        icon: '☄️',   rarity: 'divine',    mult: 15750,     weight: 2 },
+      { id: 'zaman_donerci',        name: 'Zaman Bükücü Dönerci',       icon: '⏳',   rarity: 'divine',    mult: 27000,     weight: 2 },
+      { id: 'karadelik_usta',       name: 'Kara Delik Şiş Ustası',      icon: '🕳️',   rarity: 'divine',    mult: 43500,     weight: 1 },
+      { id: 'goksel_muhafiz',       name: 'Göksel Şiş Muhafızı',        icon: '🪽',   rarity: 'divine',    mult: 63750,     weight: 1 },
+      { id: 'ebedi_imp',            name: 'Ebedi Döner İmparatoru',     icon: '👑',   rarity: 'eternal',   mult: 315000,    weight: 3 },
+      { id: 'omega_yaratici',       name: 'Omega Döner Yaratıcısı',     icon: 'Ω',    rarity: 'eternal',   mult: 465000,    weight: 2 },
+      { id: 'astral_hukumdar',      name: 'Astral Döner Hükümdarı',     icon: '🌌',   rarity: 'eternal',   mult: 675000,    weight: 2 },
+      { id: 'sonsuz_mimar',         name: 'Sonsuzluk Döner Mimarı',     icon: '♾️',   rarity: 'eternal',   mult: 975000,   weight: 1.5 },
+      { id: 'ilkel_lord',           name: 'İlkel Ocak Lordu',           icon: '🌋',   rarity: 'eternal',   mult: 1387500,   weight: 1 },
+      { id: 'tekillik_cekirdek',    name: 'Tekillik Döner Çekirdeği',   icon: '🌀',   rarity: 'eternal',   mult: 1950000,   weight: 1 },
+      { id: 'zirve_sef',            name: 'Zirve Evren Şefi',           icon: '🌟',   rarity: 'eternal',   mult: 2700000,   weight: 0.75 },
+      { id: 'yar_kivilcim',         name: 'Yaratılış Kıvılcımı',        icon: '✨🔥', rarity: 'genesis',   mult: 16500000,  weight: 4 },
+      { id: 'yar_mimar',            name: 'İlk Ocak Mimarı',            icon: '🌌🏗️', rarity: 'genesis',   mult: 31500000,  weight: 3 },
+      { id: 'yar_muhafiz',          name: 'Kozmik Yaratılış Muhafızı',  icon: '🪽👑', rarity: 'genesis',   mult: 56250000,  weight: 2 },
+      { id: 'yar_hukumdar',         name: 'Yaratılış Şiş Hükümdarı',    icon: '⚡🌟', rarity: 'genesis',   mult: 90000000, weight: 1.5 },
+      { id: 'mutlak_doner_tanrisi', name: 'Mutlak Yaratılış Dönercisi', icon: '👑✨', rarity: 'genesis',   mult: 135000000, weight: 0.6 },
+      { id: 'rb_usta',              name: 'Rebirth Şiş Ustası',         icon: '♻️🔪', rarity: 'rb_common', mult: 12000,     weight: 1, perm: true },
+      { id: 'rb_efsane_usta',       name: 'Rebirth Mangal Şefi',        icon: '♻️🔥', rarity: 'rb_rare',   mult: 56250,     weight: 1, perm: true },
+      { id: 'rb_imparator',         name: 'Rebirth Döner İmparatoru',   icon: '♻️👑', rarity: 'rb_epic',   mult: 315000,    weight: 1, perm: true },
+      { id: 'rb_hukumdar',          name: 'Rebirth Evren Hükümdarı',    icon: '♻️🪐', rarity: 'rb_legend', mult: 1650000,   weight: 1, perm: true },
+      { id: 'rb_tanri',             name: 'Mutlak Rebirth Tanrısı',     icon: '♻️🌌', rarity: 'rb_mythic', mult: 637500000, weight: 1, perm: true }
     ];
 
     const CRATES = [
@@ -908,18 +939,18 @@
     ];
 
     const BRANCHES = [
-      { id: 'b_antep',    name: 'Gaziantep Çarşı',       icon: '🌶️', reqR: 0, baseCost: 2500,           baseDps: 45 },
-      { id: 'b_ankara',   name: 'Ankara Kızılay',        icon: '🏛️', reqR: 0, baseCost: 45000,          baseDps: 650 },
-      { id: 'b_izmir',    name: 'İzmir Kordon',          icon: '🌊', reqR: 0, baseCost: 320000,         baseDps: 4200 },
-      { id: 'b_ist',      name: 'İstanbul Taksim',       icon: '🌉', reqR: 0, baseCost: 1800000,        baseDps: 18000 },
-      { id: 'b_antalya',  name: 'Antalya Sahil',         icon: '🏖️', reqR: 0, baseCost: 12000000,       baseDps: 95000 },
-      { id: 'b_berlin',   name: 'Berlin Döner Merkezi',  icon: '🇩🇪', reqR: 1, baseCost: 75000000,       baseDps: 480000 },
-      { id: 'b_tokyo',    name: 'Tokyo Şiş Kulesi',      icon: '🗼', reqR: 1, baseCost: 450000000,      baseDps: 2500000 },
-      { id: 'b_evren',    name: 'Evren Şubesi',          icon: '🌌', reqR: 2, baseCost: 2500000000,     baseDps: 14000000 },
-      { id: 'b_ay',       name: 'Ay Üssü Dönercisi',     icon: '🚀', reqR: 3, baseCost: 18000000000,    baseDps: 85000000 },
-      { id: 'b_mars',     name: 'Mars Koloni Ocağı',     icon: '🔴', reqR: 3, baseCost: 140000000000,   baseDps: 560000000 },
-      { id: 'b_samanyol', name: 'Samanyolu Franchise',   icon: '🪐', reqR: 5, baseCost: 2500000000000,  baseDps: 7500000000 },
-      { id: 'b_sonsuz',   name: 'Sonsuzluk İmparatorluğu',icon:'♾️', reqR: 7, baseCost: 80000000000000, baseDps: 160000000000 }
+      { id: 'b_antep',    name: 'Gaziantep Çarşı',       icon: '🌶️', reqR: 0, baseCost: 2500,           baseDps: 34 },
+      { id: 'b_ankara',   name: 'Ankara Kızılay',        icon: '🏛️', reqR: 0, baseCost: 45000,          baseDps: 488 },
+      { id: 'b_izmir',    name: 'İzmir Kordon',          icon: '🌊', reqR: 0, baseCost: 320000,         baseDps: 3150 },
+      { id: 'b_ist',      name: 'İstanbul Taksim',       icon: '🌉', reqR: 0, baseCost: 1800000,        baseDps: 13500 },
+      { id: 'b_antalya',  name: 'Antalya Sahil',         icon: '🏖️', reqR: 0, baseCost: 12000000,       baseDps: 71250 },
+      { id: 'b_berlin',   name: 'Berlin Döner Merkezi',  icon: '🇩🇪', reqR: 1, baseCost: 75000000,       baseDps: 360000 },
+      { id: 'b_tokyo',    name: 'Tokyo Şiş Kulesi',      icon: '🗼', reqR: 1, baseCost: 450000000,      baseDps: 1875000 },
+      { id: 'b_evren',    name: 'Evren Şubesi',          icon: '🌌', reqR: 2, baseCost: 2500000000,     baseDps: 10500000 },
+      { id: 'b_ay',       name: 'Ay Üssü Dönercisi',     icon: '🚀', reqR: 3, baseCost: 18000000000,    baseDps: 63750000 },
+      { id: 'b_mars',     name: 'Mars Koloni Ocağı',     icon: '🔴', reqR: 3, baseCost: 140000000000,   baseDps: 420000000 },
+      { id: 'b_samanyol', name: 'Samanyolu Franchise',   icon: '🪐', reqR: 5, baseCost: 2500000000000,  baseDps: 5625000000 },
+      { id: 'b_sonsuz',   name: 'Sonsuzluk İmparatorluğu',icon:'♾️', reqR: 7, baseCost: 80000000000000, baseDps: 120000000000 }
     ];
 
     const BRANCH_UPGRADES = [
@@ -963,7 +994,7 @@
       { id: 'bd_god',    name: 'Rebirth Tanrısı',  icon: '♻️🌌', desc: '#1 Mutlak Rebirth Tanrısını al.',      ok: s => (s.workers.rb_tanri || 0) > 0 }
     ];
 
-    const REBIRTH_COSTS = [2.5e6, 65e6, 2e9, 65e9, 2.2e12, 75e12, 2.5e15];
+    const REBIRTH_COSTS = [8e6, 220e6, 7e9, 220e9, 7.5e12, 260e12, 9e15];
 
     /* ══════════════════════════════════════════════════════
        2. DURUM & DEPOLAMA (V8 TEMİZ ŞEMA)
@@ -1045,7 +1076,7 @@
       if (state.rebirths < REBIRTH_COSTS.length) return REBIRTH_COSTS[state.rebirths];
       return Math.floor(REBIRTH_COSTS[REBIRTH_COSTS.length - 1] * Math.pow(35, state.rebirths - REBIRTH_COSTS.length + 1));
     };
-    const getDonerCost = () => Math.floor(350 * Math.pow(2.35, state.donerLv - 1));
+    const getDonerCost = () => Math.floor(450 * Math.pow(2.60, state.donerLv - 1));
     const getWorkerStars = (cnt) => cnt >= 35 ? 3 : cnt >= 15 ? 2 : cnt >= 5 ? 1 : 0;
 
     const getSkinLuck = () => {
@@ -1082,7 +1113,7 @@
     };
 
     const getRebirthMult = () => {
-      let m = 1 + state.rebirths * 0.65;
+      let m = 1 + state.rebirths * 0.45;
       if (hasRT('rt_mlt1')) m += 0.40;
       if (hasRT('rt_mlt2')) m += 1.00;
       if (hasRT('rt_mlt3')) m += 2.50;
@@ -1101,7 +1132,7 @@
     const getBranchCost = (b) => {
       let disc = hasU('u_indirim') ? 0.85 : 1;
       BRANCH_UPGRADES.filter(u => u.type === 'disc' && hasBU(u.id)).forEach(u => disc *= (1 - u.val));
-      return Math.floor(b.baseCost * Math.pow(1.40, state.branches[b.id] || 0) * Math.max(0.45, disc));
+      return Math.floor(b.baseCost * Math.pow(1.46, state.branches[b.id] || 0) * Math.max(0.45, disc));
     };
     const getPassiveDps = () => {
       let dps = 0;
@@ -1724,7 +1755,7 @@
         p.innerHTML = `
           <div class="rb-hero">
             <div style="font-weight:900;font-size:1rem;color:#7dd3fc;">♻️ Rebirth & 💎 Elmas Ağacı</div>
-            <div style="font-size:.76rem;color:var(--text);">Rebirth kalıcı <b>+%65 çarpan</b> ve <b>+${dmGain} 💎</b> verir. <b>Rebirth özel işçilerin, skinlerin ve şubelerin korunur!</b></div>
+            <div style="font-size:.76rem;color:var(--text);">Rebirth kalıcı <b>+%45 çarpan</b> ve <b>+${dmGain} 💎</b> verir. <b>Rebirth özel işçilerin, skinlerin ve şubelerin korunur!</b></div>
             <div class="rb-stats">
               <div class="rb-stat"><div class="v" id="rbDm">${fmtDm(state.diamonds)}</div><div class="l">Elmas</div></div>
               <div class="rb-stat"><div class="v" id="rbCt">${state.rebirths}</div><div class="l">Rebirth</div></div>
@@ -1961,6 +1992,7 @@
 
     const loop = (now) => {
       if (!user) return;
+      try {
       const dt = Math.min(0.25, Math.max(0, (now - lastFrame) / 1000)); lastFrame = now;
       if (rt.comboTimer > 0) { rt.comboTimer -= dt; if (rt.comboTimer <= 0) rt.combo = 0; }
       if (rt.feverTimer > 0) rt.feverTimer = Math.max(0, rt.feverTimer - dt);
@@ -2042,6 +2074,7 @@
           stage.appendChild(gd);
         }
       }
+      } catch (err) { console.error('loop err:', err); }
       rafId = requestAnimationFrame(loop);
     };
 
@@ -2115,7 +2148,7 @@
         if (!state.quests) state.quests = genQuests();
       }
       showAuthMsg('');
-      user = finalKey; lastSkinKey = ''; lastBuffKey = '';
+      user = finalKey; try { localStorage.setItem(ACTIVE_KEY, user); } catch {} lastSkinKey = ''; lastBuffKey = '';
       document.getElementById('topUser').textContent = user;
       document.body.classList.remove(...THEMES.filter(Boolean));
       if (THEMES[state.theme]) document.body.classList.add(THEMES[state.theme]);
@@ -2242,7 +2275,7 @@
       };
     };
     document.getElementById('logoutBtn').onclick = () => {
-      save(); stopFire(); cancelAnimationFrame(rafId); user = null;
+      save(); stopFire(); cancelAnimationFrame(rafId); user = null; try { localStorage.removeItem(ACTIVE_KEY); } catch {}
       document.getElementById('gameScreen').classList.remove('active');
       document.getElementById('authPass').value = '';
       document.getElementById('authScreen').style.display = 'flex';
@@ -2257,6 +2290,31 @@
     window.addEventListener('pagehide', save);
     window.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
     renderChips();
+    // Tarayıcı sekmeyi yenilerse oyuncuyu oyundan atmadan kaldığı hesaptan devam et
+    try {
+      const savedActive = localStorage.getItem(ACTIVE_KEY);
+      if (savedActive) {
+        const dbInit = readDB();
+        const mk = findUserKey(dbInit, savedActive);
+        if (mk) {
+          user = mk;
+          state = normalize(dbInit[mk].state);
+          if (!state.quests) state.quests = genQuests();
+          document.getElementById('topUser').textContent = user;
+          document.body.classList.remove(...THEMES.filter(Boolean));
+          if (THEMES[state.theme]) document.body.classList.add(THEMES[state.theme]);
+          document.body.classList.toggle('perf-mode', !!state.perf);
+          document.getElementById('soundBtn').textContent = state.sound ? '🔊 Ses' : '🔇 Sessiz';
+          document.getElementById('perfBtn').textContent = state.perf ? '⚡ Akıcı✓' : '⚡ Akıcı';
+          document.getElementById('themeBtn').textContent = THEME_NAMES[state.theme] || '🎨 Tema';
+          document.getElementById('authScreen').style.display = 'none';
+          document.getElementById('gameScreen').classList.add('active');
+          renderTab(); updateHud(); lastFrame = performance.now();
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(loop);
+        }
+      }
+    } catch {}
   })();
   </script>
 </body>
