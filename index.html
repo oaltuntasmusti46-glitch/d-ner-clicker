@@ -170,7 +170,7 @@
     @media (min-width: 861px) {
       .layout { align-items: start; }
       .stage-panel { position: sticky; top: 64px; }
-      .shop-panel { max-height: calc(100vh - 80px); }
+      .shop-panel { height: calc(100vh - 80px); max-height: calc(100vh - 80px); }
     }
     @media (max-width: 860px) {
       .layout { grid-template-columns: 1fr; padding: 8px; gap: 10px; }
@@ -245,7 +245,7 @@
     .dl-info { font-size: 0.74rem; line-height: 1.3; }
     .dl-info b { font-size: 0.84rem; color: var(--accent3); }
 
-    .buff-strip { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; width: 100%; min-height: 4px; }
+    .buff-strip { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; width: 100%; min-height: 26px; }
     .buff-pill {
       padding: 3px 9px; border-radius: 999px; font-size: 0.70rem; font-weight: 800;
       background: rgba(245,158,11,.18); border: 1px solid rgba(251,191,36,.5); color: #fef08a;
@@ -289,7 +289,7 @@
       padding: 1px 6px; border-radius: 999px; font-size: 0.65rem; font-weight: 900;
       background: #ef4444; color: #fff;
     }
-    .tab-body { padding: 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .tab-body { padding: 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; overflow-anchor: none; scrollbar-gutter: stable; overscroll-behavior: contain; }
     .tab-pane { display: none; flex-direction: column; gap: 9px; }
     .tab-pane.active { display: flex; }
 
@@ -340,7 +340,7 @@
     .item-card .ic-sub { font-size: 0.68rem; color: var(--muted); line-height: 1.25; }
     .item-card .ic-val { font-size: 0.72rem; font-weight: 800; color: #bbf7d0; }
 
-    .upg-btn {
+    .upg-btn { flex-shrink: 0;
       width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
       background: rgba(0,0,0,.32); text-align: left;
@@ -473,7 +473,7 @@
       background: rgba(15,10,8,.94); border: 1px solid var(--border); color: var(--text);
       box-shadow: 0 8px 22px rgba(0,0,0,.5); transition: opacity .25s;
     }
-    .pill-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0 8px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0 8px; flex-shrink: 0; }
     .filter-pill {
       padding: 5px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 800;
       border: 1px solid var(--border); background: rgba(255,255,255,.06); color: var(--muted); cursor: pointer;
@@ -488,7 +488,7 @@
     }
     .idx-bar { height: 7px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; margin-top: 5px; }
     .idx-bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #4ade80, #fde047); transition: width .25s; }
-    .rarity-group-head {
+    .rarity-group-head { flex-shrink: 0;
       display: flex; align-items: center; justify-content: space-between;
       font-size: 0.72rem; font-weight: 900; padding: 5px 9px; border-radius: 8px;
       margin: 8px 0 5px; border: 1px solid var(--rbd, var(--border));
@@ -892,21 +892,21 @@
 
     const UPGRADES = [
       { id: 'u_lavas',    cat: 'click',  name: 'Lavaş Katlama',        icon: '🌯', cost: 120,             type: 'click',    val: 0.25, desc: 'Her 10. tıklamada 6x Zurna + +%25 tık.' },
-      { id: 'u_bicak',    cat: 'click',  name: 'Çelik Döner Bıçağı',   icon: '🔪', cost: 1800,            type: 'click',    val: 0.65, desc: 'Kalıcı +%65 tıklama gücü.' },
-      { id: 'u_sos',      cat: 'click',  name: 'Gaziantep Sosu',       icon: '🌶️', cost: 24000,           type: 'click',    val: 1.20, desc: 'Kalıcı +%120 tıklama gücü.' },
-      { id: 'u_lazer',    cat: 'click',  name: 'Lazer Kesici',         icon: '🔦', cost: 450000,          type: 'click',    val: 2.20, desc: 'Kalıcı +%220 tıklama gücü.' },
-      { id: 'u_plazma',   cat: 'click',  name: 'Plazma Satır',         icon: '⚔️', cost: 18000000,        type: 'click',    val: 3.50, desc: 'Kalıcı +%350 tıklama gücü.' },
-      { id: 'u_kuantum',  cat: 'click',  name: 'Kuantum Bıçak',        icon: '💠', cost: 1200000000,      type: 'click',    val: 5.50, desc: 'Kalıcı +%550 tıklama gücü.' },
-      { id: 'u_bicak2',   cat: 'click',  name: 'Usta Bıçağı',          icon: '🗡️', cost: 6500,            type: 'click',    val: 0.85, desc: 'Kalıcı +%85 tıklama gücü.' },
-      { id: 'u_ates',     cat: 'click',  name: 'Köz Ustalığı',         icon: '🔥', cost: 95000,           type: 'click',    val: 1.60, desc: 'Kalıcı +%160 tıklama gücü.' },
-      { id: 'u_yildirim', cat: 'click',  name: 'Yıldırım Kesim',       icon: '⚡', cost: 3200000,         type: 'click',    val: 2.80, desc: 'Kalıcı +%280 tıklama gücü.' },
-      { id: 'u_galaktik', cat: 'click',  name: 'Galaktik Kesim',       icon: '🌠', cost: 95000000000,     type: 'click',    val: 9.00, desc: 'Kalıcı +%900 tıklama gücü.' },
-      { id: 'u_evren_b',  cat: 'click',  name: 'Evren Bıçağı',         icon: '🌌', cost: 2500000000000,   type: 'click',    val: 14.0, desc: 'Kalıcı +%1400 tıklama gücü.' },
-      { id: 'u_mutlak_b', cat: 'click',  name: 'Mutlak Satır',         icon: '👑⚔️', cost: 85000000000000,type: 'click',    val: 22.0, desc: 'Kalıcı +%2200 tıklama gücü.' },
+      { id: 'u_bicak',    cat: 'click',  name: 'Çelik Döner Bıçağı',   icon: '🔪', cost: 1800,            type: 'click',    val: 0.42, desc: 'Kalıcı +%42 tıklama gücü.' },
+      { id: 'u_sos',      cat: 'click',  name: 'Gaziantep Sosu',       icon: '🌶️', cost: 24000,           type: 'click',    val: 0.78, desc: 'Kalıcı +%78 tıklama gücü.' },
+      { id: 'u_lazer',    cat: 'click',  name: 'Lazer Kesici',         icon: '🔦', cost: 450000,          type: 'click',    val: 1.40, desc: 'Kalıcı +%140 tıklama gücü.' },
+      { id: 'u_plazma',   cat: 'click',  name: 'Plazma Satır',         icon: '⚔️', cost: 18000000,        type: 'click',    val: 2.25, desc: 'Kalıcı +%225 tıklama gücü.' },
+      { id: 'u_kuantum',  cat: 'click',  name: 'Kuantum Bıçak',        icon: '💠', cost: 1200000000,      type: 'click',    val: 3.50, desc: 'Kalıcı +%350 tıklama gücü.' },
+      { id: 'u_bicak2',   cat: 'click',  name: 'Usta Bıçağı',          icon: '🗡️', cost: 6500,            type: 'click',    val: 0.55, desc: 'Kalıcı +%55 tıklama gücü.' },
+      { id: 'u_ates',     cat: 'click',  name: 'Köz Ustalığı',         icon: '🔥', cost: 95000,           type: 'click',    val: 1.05, desc: 'Kalıcı +%105 tıklama gücü.' },
+      { id: 'u_yildirim', cat: 'click',  name: 'Yıldırım Kesim',       icon: '⚡', cost: 3200000,         type: 'click',    val: 1.80, desc: 'Kalıcı +%180 tıklama gücü.' },
+      { id: 'u_galaktik', cat: 'click',  name: 'Galaktik Kesim',       icon: '🌠', cost: 95000000000,     type: 'click',    val: 5.80, desc: 'Kalıcı +%580 tıklama gücü.' },
+      { id: 'u_evren_b',  cat: 'click',  name: 'Evren Bıçağı',         icon: '🌌', cost: 2500000000000,   type: 'click',    val: 9.0, desc: 'Kalıcı +%900 tıklama gücü.' },
+      { id: 'u_mutlak_b', cat: 'click',  name: 'Mutlak Satır',         icon: '👑⚔️', cost: 85000000000000,type: 'click',    val: 14.0, desc: 'Kalıcı +%1400 tıklama gücü.' },
 
-      { id: 'u_kadro1',   cat: 'team',   name: 'Ekip Eğitimi',         icon: '👥', cost: 12000,           type: 'worker',   val: 0.60, desc: 'Tüm çalışan çarpanlarına +%60.' },
-      { id: 'u_motiv',    cat: 'team',   name: 'Usta Motivasyonu',     icon: '📣', cost: 280000,          type: 'worker',   val: 0.90, desc: 'Tüm çalışan çarpanlarına +%90.' },
-      { id: 'u_kadro2',   cat: 'team',   name: 'Franchise Zinciri',    icon: '🏛️', cost: 3500000,         type: 'worker',   val: 1.50, desc: 'Tüm çalışan çarpanlarına +%150.' },
+      { id: 'u_kadro1',   cat: 'team',   name: 'Ekip Eğitimi',         icon: '👥', cost: 12000,           type: 'worker',   val: 0.35, desc: 'Tüm çalışan çarpanlarına +%35.' },
+      { id: 'u_motiv',    cat: 'team',   name: 'Usta Motivasyonu',     icon: '📣', cost: 280000,          type: 'worker',   val: 0.55, desc: 'Tüm çalışan çarpanlarına +%55.' },
+      { id: 'u_kadro2',   cat: 'team',   name: 'Franchise Zinciri',    icon: '🏛️', cost: 3500000,         type: 'worker',   val: 0.90, desc: 'Tüm çalışan çarpanlarına +%90.' },
       { id: 'u_sans1',    cat: 'team',   name: 'Nazar Boncuğu',        icon: '🧿', cost: 9000,            type: 'luck',     val: 0.75, desc: 'Kutularda +0.75x kalıcı şans.' },
       { id: 'u_sans2',    cat: 'team',   name: 'Altın Tılsım',         icon: '🍀', cost: 2200000,         type: 'luck',     val: 1.25, desc: 'Kutularda +1.25x kalıcı şans.' },
       { id: 'u_kader',    cat: 'team',   name: 'Kader Zarı',           icon: '🎲', cost: 850000000,       type: 'luck',     val: 1.75, desc: 'Kutularda +1.75x kalıcı şans.' },
@@ -926,7 +926,7 @@
       { id: 'u_auto5',    cat: 'auto',   name: 'Sonsuz Kesim Motoru',  icon: '♾️', cost: 25000000000,     type: 'auto',     val: 36,   desc: 'Saniyede 36 otomatik kesim (ışık hızı!).' },
 
       { id: 'u_fever',    cat: 'combat', name: 'Alevli Fever',         icon: '🔥', cost: 65000,           type: 'fever',    val: 1.5,  desc: 'Zurna Fever barı %50 daha hızlı dolar.' },
-      { id: 'u_sicak',    cat: 'combat', name: 'Sıcak Ocak',           icon: '♨️', cost: 1200000,         type: 'feverDur', val: 7,    desc: 'Zurna Fever süresi +7sn uzar.' },
+      { id: 'u_sicak',    cat: 'combat', name: 'Sıcak Ocak',           icon: '♨️', cost: 1200000,         type: 'feverDur', val: 5,    desc: 'Zurna Fever süresi +5sn uzar.' },
       { id: 'u_crit1',    cat: 'combat', name: 'Kritik Keskinlik',     icon: '🎯', cost: 35000,           type: 'crit',     val: 0.05, desc: 'Kritik kesim şansı +%5 artar.' },
       { id: 'u_crit2',    cat: 'combat', name: 'Ağır Darbe',           icon: '💥', cost: 4800000,         type: 'critMul',  val: 1.5,  desc: 'Kritik hasar çarpanı +1.5x artar.' },
       { id: 'u_combo',    cat: 'combat', name: 'Kombo Zinciri',        icon: '⛓️', cost: 9500000,         type: 'combo',    val: 15,   desc: 'Maksimum kombo sınırı 35 -> 50 olur.' },
@@ -954,19 +954,19 @@
     ];
 
     const BRANCH_UPGRADES = [
-      { id: 'bu_firin',    name: 'Altın Taş Fırın',      icon: '🔥', reqR: 0, cost: 35000,         type: 'dps',  val: 0.45, desc: 'Tüm şube gelirlerine kalıcı +%45.' },
-      { id: 'bu_kurye',    name: 'Jet Kurye Filosu',     icon: '🛵', reqR: 0, cost: 480000,        type: 'dps',  val: 0.75, desc: 'Tüm şube gelirlerine kalıcı +%75.' },
+      { id: 'bu_firin',    name: 'Altın Taş Fırın',      icon: '🔥', reqR: 0, cost: 35000,         type: 'dps',  val: 0.30, desc: 'Tüm şube gelirlerine kalıcı +%30.' },
+      { id: 'bu_kurye',    name: 'Jet Kurye Filosu',     icon: '🛵', reqR: 0, cost: 480000,        type: 'dps',  val: 0.50, desc: 'Tüm şube gelirlerine kalıcı +%50.' },
       { id: 'bu_tedarik',  name: 'Toptan Et Anlaşması',  icon: '🥩', reqR: 0, cost: 2500000,       type: 'disc', val: 0.12, desc: 'Tüm şube fiyatları kalıcı %12 ucuzlar.' },
-      { id: 'bu_robot',    name: 'Robot Mutfak Hattı',   icon: '🤖', reqR: 1, cost: 95000000,      type: 'dps',  val: 1.25, desc: 'Tüm şube gelirlerine kalıcı +%125.' },
-      { id: 'bu_galaksi',  name: 'Galaktik Reklam',      icon: '📡', reqR: 2, cost: 4500000000,    type: 'dps',  val: 2.00, desc: 'Tüm şube gelirlerine kalıcı +%200.' },
+      { id: 'bu_robot',    name: 'Robot Mutfak Hattı',   icon: '🤖', reqR: 1, cost: 95000000,      type: 'dps',  val: 0.80, desc: 'Tüm şube gelirlerine kalıcı +%80.' },
+      { id: 'bu_galaksi',  name: 'Galaktik Reklam',      icon: '📡', reqR: 2, cost: 4500000000,    type: 'dps',  val: 1.25, desc: 'Tüm şube gelirlerine kalıcı +%125.' },
       { id: 'bu_portal',   name: 'Portal Teslimat',      icon: '🌀', reqR: 3, cost: 180000000000,  type: 'disc', val: 0.18, desc: 'Tüm şube fiyatları ek %18 daha ucuzlar.' },
-      { id: 'bu_evrensel', name: 'Evrensel Franchise',   icon: '👑', reqR: 5, cost: 6500000000000, type: 'dps',  val: 3.50, desc: 'Tüm şube gelirlerine kalıcı +%350.' }
+      { id: 'bu_evrensel', name: 'Evrensel Franchise',   icon: '👑', reqR: 5, cost: 6500000000000, type: 'dps',  val: 2.20, desc: 'Tüm şube gelirlerine kalıcı +%220.' }
     ];
 
     const REBIRTH_TREE = [
       { id: 'rt_dm1',    grp: 'core', name: 'Elmas Çekirdeği',   icon: '💎',   cost: 0.25, desc: 'Tık ve oto-tıkta %0.45 ihtimalle +0.05 💎 düşer. (R1+ ile zaten açık!)', req: () => true },
       { id: 'rt_mlt1',   grp: 'core', name: 'Elmas Gücü I',      icon: '✖️',   cost: 0.35, desc: 'Tüm kazançlara kalıcı +%40.', req: () => true },
-      { id: 'rt_auto',   grp: 'core', name: 'Elmas Damarı',      icon: '⛏️',   cost: 0.60, desc: 'Pasif saniyede +0.004 💎 üretir.', req: () => hasRT('rt_mlt1') },
+      { id: 'rt_auto',   grp: 'core', name: 'Elmas Damarı',      icon: '⛏️',   cost: 0.60, desc: 'Pasif saniyede +0.0025 💎 üretir.', req: () => hasRT('rt_mlt1') },
       { id: 'rt_luck',   grp: 'core', name: 'Elmas Şansı',       icon: '🍀',   cost: 0.85, desc: 'Kutularda kalıcı +1.5x şans.', req: () => hasRT('rt_mlt1') },
       { id: 'rt_mlt2',   grp: 'core', name: 'Elmas Gücü II',     icon: '👑',   cost: 1.40, desc: 'Tüm kazançlara kalıcı +%100.', req: () => hasRT('rt_auto') || hasRT('rt_luck') },
       { id: 'rt_branch', grp: 'adv',  name: 'Elmas Şube Ağı',    icon: '🏙️',   cost: 1.20, desc: 'Tüm şube pasif gelirlerine kalıcı +%100.', req: () => hasRT('rt_mlt1') },
@@ -1077,7 +1077,7 @@
       return Math.floor(REBIRTH_COSTS[REBIRTH_COSTS.length - 1] * Math.pow(35, state.rebirths - REBIRTH_COSTS.length + 1));
     };
     const getDonerCost = () => Math.floor(450 * Math.pow(2.60, state.donerLv - 1));
-    const getWorkerStars = (cnt) => cnt >= 35 ? 3 : cnt >= 15 ? 2 : cnt >= 5 ? 1 : 0;
+    const getWorkerStars = (cnt) => cnt >= 60 ? 3 : cnt >= 25 ? 2 : cnt >= 8 ? 1 : 0;
 
     const getSkinLuck = () => {
       const sk = SKINS.find(x => x.id === state.equippedSkin);
@@ -1097,15 +1097,15 @@
       return sk ? (1 + sk.mult) : 1;
     };
     const getMaxCombo = () => 35 + (hasU('u_combo') ? 15 : 0);
-    const getFeverDur = () => 15 + (hasU('u_sicak') ? 7 : 0);
-    const getComboMult = () => 1 + Math.min(getMaxCombo() * 10, Math.floor(rt.combo) * 10) / 100;
-    const getFeverMult = () => rt.feverTimer > 0 ? 3 : 1;
+    const getFeverDur = () => 12 + (hasU('u_sicak') ? 5 : 0);
+    const getComboMult = () => 1 + Math.min(getMaxCombo() * 5, Math.floor(rt.combo) * 5) / 100;
+    const getFeverMult = () => rt.feverTimer > 0 ? 2.25 : 1;
 
     const getWorkerTotalMult = () => {
       let total = 0;
       WORKERS.forEach(w => {
         const c = state.workers[w.id] || 0;
-        if (c > 0) total += c * w.mult * (1 + getWorkerStars(c) * 0.35);
+        if (c > 0) total += c * w.mult * (1 + getWorkerStars(c) * 0.15);
       });
       let uBonus = 0;
       UPGRADES.filter(u => u.type === 'worker' && hasU(u.id)).forEach(u => uBonus += u.val);
@@ -1506,8 +1506,10 @@
     /* ══════════════════════════════════════════════════════
        8. ARAYÜZ ÇİZİMİ & RENDER FONKSİYONLARI
        ══════════════════════════════════════════════════════ */
-    const renderTab = () => {
+    const renderTab = (resetScroll = false) => {
       const p = document.getElementById('pane-' + activeTab); if (!p) return;
+      const tb = p.parentElement;
+      const prevScroll = (!resetScroll && tb) ? tb.scrollTop : 0;
       if (activeTab === 'crates') {
         const pity = state.cratesOpened % 25;
         p.innerHTML = `<div class="pity-card">
@@ -1596,7 +1598,7 @@
             return `<div class="item-card ${RARITIES[w.rarity].cls} owned">
               <div class="ic-top"><span>${w.icon}</span><span style="font-size:.7rem;color:#fde047;">${'★'.repeat(st)}</span></div>
               <div class="ic-name">${w.name} <span style="opacity:.75;">(x${cnt})</span></div>
-              <div class="ic-val">+x${fmt(w.mult * cnt * (1 + st * 0.35))}${w.perm ? ' • Kalıcı' : ''}</div>
+              <div class="ic-val">+x${fmt(w.mult * cnt * (1 + st * 0.15))}${w.perm ? ' • Kalıcı' : ''}</div>
             </div>`;
           }).join('');
           p.appendChild(grid);
@@ -1826,7 +1828,7 @@
           return `<div class="item-card ${RARITIES[w.rarity].cls} owned">
             <div class="ic-top"><span>${w.icon}</span><span style="font-size:.7rem;color:#fde047;">${'★'.repeat(st)}</span></div>
             <div class="ic-name">${w.name} <span style="opacity:.75;">(x${cnt})</span></div>
-            <div class="ic-val">+x${fmt(w.mult * cnt * (1 + st * 0.35))} • Kalıcı</div>
+            <div class="ic-val">+x${fmt(w.mult * cnt * (1 + st * 0.15))} • Kalıcı</div>
           </div>`;
         }).join('');
         rbIdx.appendChild(rbGrid);
@@ -1852,6 +1854,7 @@
             return `<div class="item-card ${ok ? 'owned' : ''}"><div class="ic-top"><span>${ok ? b.icon : '🔒'}</span></div><div class="ic-name">${b.name}</div><div class="ic-sub">${b.desc}</div></div>`;
           }).join('')}</div>`;
       }
+      if (tb) tb.scrollTop = resetScroll ? 0 : prevScroll;
     };
 
     const updateHud = () => {
@@ -1892,7 +1895,7 @@
       const bHtml = [
         rt.buffs.donerTime > 0 ? `<span class="buff-pill">🔥 x${rt.buffs.donerMult} Döner (${Math.ceil(rt.buffs.donerTime)}sn)</span>` : '',
         rt.buffs.luckTime > 0 ? `<span class="buff-pill luck">🍀 x${rt.buffs.luckMult} Şans (${Math.ceil(rt.buffs.luckTime)}sn)</span>` : '',
-        rt.feverTimer > 0 ? `<span class="buff-pill fever">⚡ ZURNA FEVER x3 (${Math.ceil(rt.feverTimer)}sn)</span>` : ''
+        rt.feverTimer > 0 ? `<span class="buff-pill fever">⚡ ZURNA FEVER x2.25 (${Math.ceil(rt.feverTimer)}sn)</span>` : ''
       ].join('');
       if (bHtml !== lastBuffKey) { lastBuffKey = bHtml; document.getElementById('buffStrip').innerHTML = bHtml; }
 
@@ -1953,14 +1956,14 @@
       state.clicks++;
       rt.combo = Math.min(getMaxCombo(), rt.combo + 1); rt.comboTimer = 2.1;
       if (rt.feverTimer <= 0) {
-        const fGain = 1.6 * (hasU('u_fever') ? 1.5 : 1) * (hasRT('rt_fever') ? 1.5 : 1);
+        const fGain = 1.0 * (hasU('u_fever') ? 1.4 : 1) * (hasRT('rt_fever') ? 1.4 : 1);
         rt.fever = Math.min(100, rt.fever + fGain);
         if (rt.fever >= 100) {
           const fDur = getFeverDur();
           rt.fever = 0; rt.feverTimer = fDur; state.fevers++;
           advanceQuest('fever', 1); shockwave('#fde047');
           tone(440, .35, 'sawtooth', .14, 1320);
-          toast(`⚡ ZURNA FEVER AKTİF! ${fDur}sn x3 kazanç & x2 oto-tık!`);
+          toast(`⚡ ZURNA FEVER AKTİF! ${fDur}sn x2.25 kazanç & x2 oto-tık!`);
         }
       }
       let gain = getClickPower() * getComboMult();
@@ -2001,7 +2004,7 @@
 
       // Pasif şube geliri & pasif elmas
       const pdps = getPassiveDps(); if (pdps > 0) addDoner(pdps * dt);
-      if (hasRT('rt_auto')) state.diamonds = +(state.diamonds + 0.004 * dt).toFixed(5);
+      if (hasRT('rt_auto')) state.diamonds = +(state.diamonds + 0.0025 * dt).toFixed(5);
 
       // Otomatik tıklama (%100 güç + kombo, komboyu kendi artırmaz!)
       const ar = getAutoRate();
@@ -2011,7 +2014,7 @@
           const ticks = Math.min(20, Math.floor(rt.autoAcc)); rt.autoAcc -= Math.floor(rt.autoAcc);
           let ag = 0, adm = 0;
           for (let i = 0; i < ticks; i++) {
-            let g = getClickPower() * getComboMult();
+            let g = getClickPower() * getComboMult() * 0.75;
             if (hasU('u_lavas') && ++rt.lavas >= 10) { rt.lavas = 0; g *= 6; }
             ag += g;
             if ((state.rebirths >= 1 || hasRT('rt_dm1')) && Math.random() < 0.0045) adm += 0.05;
@@ -2045,10 +2048,10 @@
       if (rt.uiTimer >= 0.16) { rt.uiTimer = 0; updateHud(); checkBadges(); }
       rt.saveTimer += dt;
       if (rt.saveTimer >= 6) { rt.saveTimer = 0; save(); }
-      if (!rt.goldTimer) rt.goldTimer = 35 + Math.random() * 20;
+      if (!rt.goldTimer) rt.goldTimer = 60 + Math.random() * 25;
       rt.goldTimer -= dt;
       if (rt.goldTimer <= 0 && !document.querySelector('.golden-durum')) {
-        rt.goldTimer = 38 + Math.random() * 22;
+        rt.goldTimer = 65 + Math.random() * 30;
         const stage = document.querySelector('.stage-panel');
         if (stage) {
           const gd = document.createElement('button');
@@ -2060,7 +2063,7 @@
           gd.onclick = () => {
             clearTimeout(kill); gd.remove();
             const gMult = hasU('u_altin_d') ? 2 : 1;
-            const reward = Math.max(250, (getClickPower() * 20 + getPassiveDps() * 25)) * gMult;
+            const reward = Math.max(150, (getClickPower() * 12 + getPassiveDps() * 12)) * gMult;
             addDoner(reward); state.goldens = (state.goldens || 0) + 1;
             let extra = '';
             if (state.rebirths >= 1 && Math.random() < 0.25) {
@@ -2192,7 +2195,7 @@
       activeTab = b.dataset.tab;
       document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x === b));
       document.querySelectorAll('.tab-pane').forEach(x => x.classList.toggle('active', x.id === 'pane-' + activeTab));
-      renderTab(); updateHud();
+      renderTab(true); updateHud();
     });
     document.getElementById('soundBtn').onclick = () => {
       state.sound = !state.sound; document.getElementById('soundBtn').textContent = state.sound ? '🔊 Ses' : '🔇 Sessiz';
