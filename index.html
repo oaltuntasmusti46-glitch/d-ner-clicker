@@ -867,6 +867,42 @@
     .triple-reel-item .tri-ico { font-size: 1.25rem; line-height: 1; }
     .triple-reel-item .tri-rar { font-size: 0.52rem; font-weight: 900; color: var(--rc); text-transform: uppercase; }
 
+    /* ── EFSANEVİ KASA AÇILIŞ & KRİTİK EFEKTLERİ ── */
+    @keyframes epicScreenShake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-6px, 4px); }
+      30% { transform: translate(6px, -4px); }
+      45% { transform: translate(-5px, -3px); }
+      60% { transform: translate(5px, 3px); }
+      75% { transform: translate(-3px, 2px); }
+    }
+    body.epic-shake { animation: epicScreenShake 0.42s ease-out; }
+    .shockwave-ring {
+      position: fixed; left: 50%; top: 50%; width: 40px; height: 40px;
+      border-radius: 50%; border: 4px solid #fde047; pointer-events: none; z-index: 415;
+      transform: translate(-50%, -50%) scale(0.4); opacity: 1;
+      animation: shockwaveExpand 0.72s cubic-bezier(0.12, 0.85, 0.25, 1) forwards;
+    }
+    @keyframes shockwaveExpand {
+      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(12); opacity: 0; }
+    }
+    .pity-bar-box {
+      padding: 8px 10px; margin-bottom: 8px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(245, 158, 11, 0.12));
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .pity-bar-top { display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 800; color: #bbf7d0; }
+    .pity-bar-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(0,0,0,0.45); overflow: hidden; }
+    .pity-bar-fill { height: 100%; background: linear-gradient(90deg, #4ade80, #fde047); transition: width 0.2s ease; }
+    .reveal-box.epic-glow { box-shadow: 0 0 42px var(--rc), inset 0 0 24px var(--rc); animation: revealPop 0.38s cubic-bezier(0.16, 1, 0.3, 1); }
+    .best-skin-btn {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.70rem; font-weight: 800;
+      background: linear-gradient(90deg, #f59e0b, #ec4899); color: #fff; border: 1px solid #fde68a;
+      cursor: pointer;
+    }
+
     .triple-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 7px; width: 100%; margin: 8px 0; }
     .triple-card {
       background: rgba(15, 10, 8, 0.85); border: 2px solid var(--rbd); border-radius: 12px;
@@ -1640,8 +1676,8 @@
     (function () {
       'use strict';
 
-      const ACCOUNTS_KEY = 'donerClickerAccountsV6';
-      const LAST_USER_KEY = 'donerClickerLastUserV6';
+      const ACCOUNTS_KEY = 'donerClickerAccountsV7';
+      const LAST_USER_KEY = 'donerClickerLastUserV7';
       const GLOBAL_EVENTS_KEY = 'donerClickerGlobalEventsV4';
       try {
         localStorage.removeItem('donerClickerAccountsV4');
@@ -1659,7 +1695,7 @@
       } catch (_) {}
       let storageOk = true; try { const _t = '__dc_t'; localStorage.setItem(_t, '1'); localStorage.removeItem(_t); } catch (e) { storageOk = false; }
       const OWNER_USERNAMES = ['dönercan', 'döneradam'];
-      const PRESTIGE_BASE = 5000000;
+      const PRESTIGE_BASE = 12000000;
 
       // ==================== RARITIES, WORKERS & CRATES ====================
       const RARITIES = {
@@ -2403,7 +2439,7 @@
       }
       function getNextRebirthReqPrestige() { return 0; }
       function getRebirthStepMult(r) {
-        const steps = [200, 450, 1000, 2250, 40, 60];
+        const steps = [180, 360, 800, 1800, 55, 85];
         if (r < steps.length) return steps[r];
         return Math.round(60 * Math.pow(1.45, r - 5));
       }
@@ -2453,7 +2489,7 @@
       }
       function getDonerUpgradeCost() {
         const lv = getDonerLevel();
-        let cost = 1200;
+        let cost = 2000;
         for (let i = 1; i < lv; i++) cost *= getDonerStepMult(i);
         return Math.floor(cost);
       }
@@ -2628,7 +2664,11 @@
           nodes.push(dot);
         }
         document.body.appendChild(frag);
-        setTimeout(() => { nodes.forEach(n => { if (n.parentNode) n.remove(); }); }, 800);
+        const ring = document.createElement('div');
+        ring.className = 'shockwave-ring';
+        ring.style.borderColor = color || '#fbbf24';
+        document.body.appendChild(ring);
+        setTimeout(() => { nodes.forEach(n => { if (n.parentNode) n.remove(); }); if (ring.parentNode) ring.remove(); }, 820);
       }
 
       function showCrateReveal(worker, isGift, crateObj) {
@@ -2648,8 +2688,11 @@
         const TOTAL = 38;
         const WIN_IDX = 30;
         const items = [];
+        const isHighCrate = crateObj && ['divine', 'eternal', 'rb_mythic', 'rb_epic'].includes(crateObj.rarity);
+        const teaserWorker = isHighCrate ? (WORKERS.find(w => w.id === (crateObj.id.startsWith('prestige') ? 'rb_tanri' : 'mutlak_doner_tanrisi')) || worker) : null;
         for (let i = 0; i < TOTAL; i++) {
           if (i === WIN_IDX) items.push(worker);
+          else if (teaserWorker && i === WIN_IDX + 1 && Math.random() < 0.45 && worker.id !== teaserWorker.id) items.push(teaserWorker);
           else items.push(crateObj ? rollWorkerFromCrate(crateObj) : (pool[Math.floor(Math.random() * pool.length)] || worker));
         }
 
@@ -2657,7 +2700,13 @@
           if (revealTimerId) { clearTimeout(revealTimerId); revealTimerId = null; }
           if (revealTickId) { clearTimeout(revealTickId); revealTickId = null; }
           pendingRevealFinish = null;
-          box.className = 'reveal-box ' + r.cls;
+          const isEpicDrop = ['divine', 'eternal', 'genesis', 'mutlak', 'rb_legend', 'rb_mythic'].includes(worker.rarity);
+          box.className = 'reveal-box ' + r.cls + (isEpicDrop ? ' epic-glow' : '');
+          if (isEpicDrop) {
+            document.body.classList.remove('epic-shake');
+            requestAnimationFrame(() => document.body.classList.add('epic-shake'));
+            setTimeout(() => document.body.classList.remove('epic-shake'), 450);
+          }
           box.innerHTML = `
             <div class="reveal-rarity" id="revealRarity">${(isGift ? 'HEDİYE • ' : '') + r.label.toUpperCase() + (worker.tag ? ' • ' + worker.tag.toUpperCase() : '')}</div>
             <div class="reveal-icon" id="revealIcon">${worker.icon}</div>
@@ -2773,6 +2822,10 @@
         }
         state.cratesBought[crate.id] = (state.cratesBought[crate.id] || 0) + 1;
         state.cratesOpenedTotal = (state.cratesOpenedTotal || 0) + 1;
+        if (state.cratesOpenedTotal % 25 === 0) {
+          addBoostToInventory({ type: 'luck', mult: 2, dur: 30, icon: '🍀', label: '30sn 2x Şans Boost (Kutu Bonusu)' });
+          showToast('🎁 25 Kutu Bonusu! Envantere +1 2x Şans Boost eklendi!', '🍀');
+        }
         advanceQuest('crates', 1);
         const worker = rollWorkerFromCrate(crate);
         state.buildings[worker.id] = (state.buildings[worker.id] || 0) + 1;
@@ -2802,7 +2855,12 @@
           if (state.doner < cost) { showToast(`${count}x için ${fmt(cost)} döner gerekli!`, '💰'); return; }
           state.doner -= cost;
         }
-        state.cratesOpenedTotal = (state.cratesOpenedTotal || 0) + count;
+        const _prevC = state.cratesOpenedTotal || 0;
+        state.cratesOpenedTotal = _prevC + count;
+        if (Math.floor(state.cratesOpenedTotal / 25) > Math.floor(_prevC / 25)) {
+          addBoostToInventory({ type: 'luck', mult: 2, dur: 30, icon: '🍀', label: '30sn 2x Şans Boost (Kutu Bonusu)' });
+          showToast('🎁 25 Kutu Bonusu! Envantere +1 2x Şans Boost eklendi!', '🍀');
+        }
         state.cratesBought[crate.id] = (state.cratesBought[crate.id] || 0) + count;
         advanceQuest('crates', count);
         const results = Array.from({ length: count }, () => rollWorkerFromCrate(crate));
@@ -2963,6 +3021,8 @@
         clickStreak = Math.min(35, clickStreak + 1); streakTimer = 2.0;
         let gain = getClickPower() * getFlowMult();
         let isZurna = false;
+        let isCrit = false;
+        if (Math.random() < 0.08) { gain *= 3; isCrit = true; }
         if (hasUpg('u_lavas')) {
           lavasCounter += 1;
           if (lavasCounter >= 10) { lavasCounter = 0; gain *= 6; isZurna = true; }
@@ -2981,7 +3041,7 @@
           requestAnimationFrame(() => sf.classList.add('active'));
         }
         const rect = donerBtn.getBoundingClientRect();
-        spawnFloat(e.clientX || rect.left + rect.width / 2, (e.clientY || rect.top + rect.height / 2) - 12, isZurna ? `ZURNA! +${fmt(gain)}` : `+${fmt(gain)}`, isZurna ? 'zurna' : '');
+        spawnFloat(e.clientX || rect.left + rect.width / 2, (e.clientY || rect.top + rect.height / 2) - 12, isZurna ? `ZURNA! +${fmt(gain)}` : (isCrit ? `KRİTİK x3! +${fmt(gain)}` : `+${fmt(gain)}`), isZurna ? 'zurna' : (isCrit ? 'golden' : ''));
         if (activeCrisis && activeCrisis.type === 'rush') {
           activeCrisis.progress += 1;
           if (activeCrisis.progress >= activeCrisis.goal) resolveCrisis(true);
@@ -3360,7 +3420,6 @@
         overlay.classList.add('open');
       }
 
-
       function renderCrates() {
         const pane = document.getElementById('pane-crates');
         pane.innerHTML = '';
@@ -3382,6 +3441,12 @@
           pane.appendChild(box);
         }
 
+        const totalCrates = state.cratesOpenedTotal || 0;
+        const pityCur = totalCrates % 25;
+        const pityBox = document.createElement('div');
+        pityBox.className = 'pity-bar-box';
+        pityBox.innerHTML = `<div class="pity-bar-top"><span>🎁 Kutu Bonusu (25'te +1 2x Şans Boost)</span><span>${pityCur}/25</span></div><div class="pity-bar-track"><div class="pity-bar-fill" style="width:${(pityCur / 25) * 100}%"></div></div>`;
+        pane.appendChild(pityBox);
         const t1 = document.createElement('div');
         t1.className = 'section-title';
         t1.innerHTML = `<span>Çalışan Kutuları</span><span style="color:#bbf7d0;">🍀 Şans: x${getActiveLuckMult()}</span>`;
@@ -3754,8 +3819,21 @@
 
         const h1 = document.createElement('div');
         h1.className = 'section-title';
-        h1.innerHTML = `<span>Döner Skin Kutuları</span><span style="color:#fde047;">Tüm Kazanç x${getSkinClickMult().toFixed(2)}</span>`;
+        h1.innerHTML = `<span>Döner Skin Kutuları</span><span style="display:flex;align-items:center;gap:6px;"><span style="color:#fde047;">x${getSkinClickMult().toFixed(2)}</span><button type="button" class="best-skin-btn" id="equipBestSkinBtn">⚡ En İyisi</button></span>`;
         pane.appendChild(h1);
+        const ebs = h1.querySelector('#equipBestSkinBtn');
+        if (ebs) {
+          ebs.addEventListener('click', () => {
+            const owned = (state.ownedSkins || []).map(id => SKINS.find(s => s.id === id)).filter(Boolean);
+            if (!owned.length) { showToast('Henüz skinin yok!', '🎨'); return; }
+            owned.sort((a, b) => b.mult - a.mult);
+            state.equippedSkin = owned[0].id;
+            lastDonerFilter = '';
+            playLevelUpSound();
+            showToast(`⚡ En iyi skin kuşanıldı: ${owned[0].name} (x${(1 + owned[0].mult).toFixed(2)})`, owned[0].icon);
+            renderSkins(); updateHud(); saveGame();
+          });
+        }
 
         SKIN_CRATES.forEach(sc => {
           const cost = getSkinCrateCost(sc);
@@ -4248,7 +4326,7 @@
             let autoDm = 0;
             for (let t = 0; t < ticks; t++) {
               grillHeat = Math.min(100, grillHeat + 1.8);
-              let g = getClickPower() * getFlowMult() * 1.25;
+              let g = getClickPower() * getFlowMult();
               if (hasUpg('u_lavas')) {
                 lavasCounter += 1;
                 if (lavasCounter >= 10) { lavasCounter = 0; g *= 6; }
