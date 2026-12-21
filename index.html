@@ -904,19 +904,22 @@
     ];
 
     const CRATES = [
-      { id: 'common',    name: 'Yaygın Kutu',       icon: '📦',   rarity: 'common',    cost: 60,              reqR: 0, weights: { common: 95, rare: 4.5, epic: 0.45, mythic: 0.05 } },
-      { id: 'rare',      name: 'Nadir Kutu',        icon: '💎',   rarity: 'rare',      cost: 1200,            reqR: 0, weights: { common: 60, rare: 34, epic: 5.2, mythic: 0.72, secret: 0.08 } },
-      { id: 'epic',      name: 'Epik Kutu',         icon: '🔮',   rarity: 'epic',      cost: 25000,           reqR: 0, weights: { common: 22, rare: 42, epic: 30, mythic: 5.0, secret: 0.85, divine: 0.15 } },
-      { id: 'mythic',    name: 'Mitik Kutu',        icon: '🔥',   rarity: 'mythic',    cost: 550000,          reqR: 0, weights: { rare: 24, epic: 40, mythic: 31, secret: 4.2, divine: 0.70, eternal: 0.10 } },
-      { id: 'secret',    name: 'Gizli Kutu',        icon: '✨',   rarity: 'secret',    cost: 12500000,        reqR: 0, weights: { epic: 22, mythic: 42, secret: 31, divine: 4.1, eternal: 0.80, genesis: 0.10 } },
-      { id: 'prestige',  name: 'Rebirth Kutusu I',  icon: '♻️',   rarity: 'rb_common', cost: 1,   donerCost: 250000000,    dmCost: true, reqR: 1, weights: { rb_common: 75, rb_rare: 20, rb_epic: 5 } },
-      { id: 'prestige2', name: 'Rebirth Kutusu II', icon: '♻️✨', rarity: 'rb_epic',   cost: 1.5, donerCost: 5000000000,   dmCost: true, reqR: 2, weights: { rb_common: 35, rb_rare: 42, rb_epic: 19, rb_legend: 4 } },
-      { id: 'prestige3', name: 'Rebirth Kutusu III',icon: '♻️👑', rarity: 'rb_mythic', cost: 2.5, donerCost: 100000000000, dmCost: true, reqR: 3, weights: { rb_rare: 32, rb_epic: 44, rb_legend: 22.5, rb_mythic: 1.5 } },
-      { id: 'divine',    name: 'İlahi Kutu',        icon: '🌠',   rarity: 'divine',    cost: 320000000,       reqR: 1, weights: { mythic: 34, secret: 40, divine: 24.5, eternal: 1.5 } },
-      { id: 'cosmic',    name: 'Kozmik Kutu',       icon: '🪐',   rarity: 'divine',    cost: 9500000000,      reqR: 2, weights: { mythic: 26, secret: 36, divine: 31, eternal: 6.5, genesis: 0.5 } },
-      { id: 'eternal',   name: 'Ebedi Kutu',        icon: '👑',   rarity: 'eternal',   cost: 400000000000,    reqR: 4, weights: { mythic: 28, secret: 30, divine: 28, eternal: 13.0, genesis: 1.0 } },
-      { id: 'astral',    name: 'Astral Kutu',       icon: '🌠',   rarity: 'eternal',   cost: 5000000000000,   reqR: 5, weights: { mythic: 20, secret: 26, divine: 32, eternal: 20.0, genesis: 2.0 } },
-      { id: 'infinite',  name: 'Sonsuzluk Kutusu',  icon: '♾️',   rarity: 'eternal',   cost: 500000000000000, reqR: 7, weights: { mythic: 14, secret: 22, divine: 32, eternal: 28.0, genesis: 4.0 } }
+      // 1. Temel Kutular (R0)
+      { id: 'common',    group: 'basic',   name: 'Yaygın Kutu',       icon: '📦',   rarity: 'common',    cost: 60,              reqR: 0, weights: { common: 95, rare: 4.5, epic: 0.45, mythic: 0.05 } },
+      { id: 'rare',      group: 'basic',   name: 'Nadir Kutu',        icon: '💎',   rarity: 'rare',      cost: 1200,            reqR: 0, weights: { common: 60, rare: 34, epic: 5.2, mythic: 0.72, secret: 0.08 } },
+      { id: 'epic',      group: 'basic',   name: 'Epik Kutu',         icon: '🔮',   rarity: 'epic',      cost: 25000,           reqR: 0, weights: { common: 22, rare: 42, epic: 30, mythic: 5.0, secret: 0.85, divine: 0.15 } },
+      { id: 'mythic',    group: 'basic',   name: 'Mitik Kutu',        icon: '🔥',   rarity: 'mythic',    cost: 550000,          reqR: 0, weights: { rare: 24, epic: 40, mythic: 31, secret: 4.2, divine: 0.70, eternal: 0.10 } },
+      { id: 'secret',    group: 'basic',   name: 'Gizli Kutu',        icon: '✨',   rarity: 'secret',    cost: 12500000,        reqR: 0, weights: { epic: 22, mythic: 42, secret: 31, divine: 4.1, eternal: 0.80, genesis: 0.10 } },
+      // 2. Kozmik & Üst Seviye Kutular (R1+ - R7+)
+      { id: 'divine',    group: 'cosmic',  name: 'İlahi Kutu',        icon: '🌠',   rarity: 'divine',    cost: 320000000,       reqR: 1, weights: { mythic: 34, secret: 40, divine: 24.5, eternal: 1.5 } },
+      { id: 'cosmic',    group: 'cosmic',  name: 'Kozmik Kutu',       icon: '🪐',   rarity: 'divine',    cost: 9500000000,      reqR: 2, weights: { mythic: 26, secret: 36, divine: 31, eternal: 6.5, genesis: 0.5 } },
+      { id: 'eternal',   group: 'cosmic',  name: 'Ebedi Kutu',        icon: '👑',   rarity: 'eternal',   cost: 400000000000,    reqR: 4, weights: { mythic: 28, secret: 30, divine: 28, eternal: 13.0, genesis: 1.0 } },
+      { id: 'astral',    group: 'cosmic',  name: 'Astral Kutu',       icon: '🌠',   rarity: 'eternal',   cost: 5000000000000,   reqR: 5, weights: { mythic: 20, secret: 26, divine: 32, eternal: 20.0, genesis: 2.0 } },
+      { id: 'infinite',  group: 'cosmic',  name: 'Sonsuzluk Kutusu',  icon: '♾️',   rarity: 'eternal',   cost: 500000000000000, reqR: 7, weights: { mythic: 14, secret: 22, divine: 32, eternal: 28.0, genesis: 4.0 } },
+      // 3. Rebirth Elmas Kutuları (Kalıcı Çalışanlar)
+      { id: 'prestige',  group: 'rebirth', name: 'Rebirth Kutusu I',  icon: '♻️',   rarity: 'rb_common', cost: 1,   donerCost: 250000000,    dmCost: true, reqR: 1, weights: { rb_common: 75, rb_rare: 20, rb_epic: 5 } },
+      { id: 'prestige2', group: 'rebirth', name: 'Rebirth Kutusu II', icon: '♻️✨', rarity: 'rb_epic',   cost: 1.5, donerCost: 5000000000,   dmCost: true, reqR: 2, weights: { rb_common: 35, rb_rare: 42, rb_epic: 19, rb_legend: 4 } },
+      { id: 'prestige3', group: 'rebirth', name: 'Rebirth Kutusu III',icon: '♻️👑', rarity: 'rb_mythic', cost: 2.5, donerCost: 100000000000, dmCost: true, reqR: 3, weights: { rb_rare: 32, rb_epic: 44, rb_legend: 22.5, rb_mythic: 1.5 } }
     ];
 
     const SKINS = [
@@ -1069,6 +1072,7 @@
     let state = defaultState();
     let activeTab = 'crates';
     let upgCat = 'click';
+    let crateFilter = 'all';
     let idxFilter = 'all';
     let lastSkinKey = '';
     let lastBuffKey = '';
@@ -1623,29 +1627,63 @@
           <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>🎁 Kutu Pity Bonusu (25'te +1 2x Şans)</span><span>${pity}/25</span></div>
           <div class="mini-bar-track"><div class="mini-bar-fill fill-fever" style="width:${pity * 4}%"></div></div>
         </div>
-        <div class="section-head"><span>📦 Kutular</span><span style="color:var(--good);">🍀 Şans: x${getLuckMult().toFixed(2)}</span></div>`;
-        CRATES.forEach(c => {
-          const locked = state.rebirths < c.reqR;
-          const costTxt = c.dmCost ? `💎 ${c.cost} + 💰 ${fmt(c.donerCost)}` : `💰 ${fmt(c.cost)}`;
-          const row = document.createElement('div'); row.className = 'crate-row';
-          row.innerHTML = `
-            <button class="crate-card ${RARITIES[c.rarity].cls}" id="cr-${c.id}" type="button" ${locked ? 'disabled' : ''}>
-              <div class="crate-ico">${locked ? '🔒' : c.icon}</div>
-              <div style="flex:1;min-width:0;">
-                <div class="crate-name">${c.name}${c.reqR ? ` <span style="font-size:.66rem;opacity:.85;">(R${c.reqR}+)</span>` : ''}</div>
-                <div class="crate-sub">${locked ? `Açmak için ${c.reqR} Rebirth gerekli` : 'Oranlar için ? tuşuna bas'}</div>
-                <div class="crate-cost">${locked ? 'Kilitli' : costTxt}</div>
-              </div>
-            </button>
-            <button class="crate-q" type="button" title="İhtimaller">?</button>
-            <button class="crate-multi" id="cr3-${c.id}" type="button" ${locked ? 'disabled' : ''}>3x<span>Aç</span></button>
-            <button class="crate-multi x5" id="cr5-${c.id}" type="button" ${locked ? 'disabled' : ''}>5x<span>Aç</span></button>
-          `;
-          row.querySelector('#cr-' + c.id).onclick = () => buyCrate(c.id, 1);
-          row.querySelector('.crate-q').onclick = () => showOddsModal(c, false);
-          row.querySelector('#cr3-' + c.id).onclick = () => buyCrate(c.id, 3);
-          row.querySelector('#cr5-' + c.id).onclick = () => buyCrate(c.id, 5);
-          p.appendChild(row);
+        <div class="section-head"><span>📦 Kutular (${CRATES.length})</span><span style="color:var(--good);">🍀 Şans: x${getLuckMult().toFixed(2)}</span></div>`;
+        const cFilterRow = document.createElement('div');
+        cFilterRow.className = 'pill-row';
+        const cCats = [
+          ['all', 'Tümü (' + CRATES.length + ')'],
+          ['basic', '📦 Temel (5)'],
+          ['cosmic', '🌌 Kozmik & Üst (5)'],
+          ['rebirth', '♻️ Rebirth (3)']
+        ];
+        cFilterRow.innerHTML = cCats.map(function (it) {
+          return '<button type="button" class="filter-pill ' + (crateFilter === it[0] ? 'active' : '') + '" data-cf="' + it[0] + '">' + it[1] + '</button>';
+        }).join('');
+        cFilterRow.querySelectorAll('[data-cf]').forEach(function (b) {
+          b.onclick = function () { crateFilter = b.dataset.cf; renderTab(); };
+        });
+        p.appendChild(cFilterRow);
+
+        const crateGroups = [
+          { key: 'basic',   title: '📦 Temel Kutular (R0)',                   cls: 'r-rare' },
+          { key: 'cosmic',  title: '🌌 Kozmik & Üst Seviye Kutular (R1+–R7+)', cls: 'r-eternal' },
+          { key: 'rebirth', title: '♻️ Rebirth Kutuları (Elmaslı • Kalıcı)',  cls: 'r-rb_mythic' }
+        ];
+        crateGroups.forEach(function (grp) {
+          if (crateFilter !== 'all' && crateFilter !== grp.key) return;
+          const list = CRATES.filter(function (c) { return c.group === grp.key; }).sort(function (a, b) {
+            return (a.reqR - b.reqR) || (a.cost - b.cost);
+          });
+          if (!list.length) return;
+          const openCnt = list.filter(function (c) { return state.rebirths >= c.reqR; }).length;
+          const gh = document.createElement('div');
+          gh.className = 'rarity-group-head ' + grp.cls;
+          gh.innerHTML = '<span>' + grp.title + '</span><span>' + openCnt + '/' + list.length + ' açık</span>';
+          p.appendChild(gh);
+          list.forEach(function (c) {
+            const locked = state.rebirths < c.reqR;
+            const costTxt = c.dmCost ? ('💎 ' + c.cost + ' + 💰 ' + fmt(c.donerCost)) : ('💰 ' + fmt(c.cost));
+            const topKey = Object.keys(c.weights).sort(function (a, b) { return RARITIES[b].order - RARITIES[a].order; })[0];
+            const topLbl = topKey && RARITIES[topKey] ? RARITIES[topKey].label : '';
+            const row = document.createElement('div'); row.className = 'crate-row';
+            row.innerHTML =
+              '<button class="crate-card ' + RARITIES[c.rarity].cls + '" id="cr-' + c.id + '" type="button" ' + (locked ? 'disabled' : '') + '>' +
+                '<div class="crate-ico">' + (locked ? '🔒' : c.icon) + '</div>' +
+                '<div style="flex:1;min-width:0;">' +
+                  '<div class="crate-name">' + c.name + (c.reqR ? ' <span style="font-size:.66rem;opacity:.85;">(R' + c.reqR + '+)</span>' : '') + '</div>' +
+                  '<div class="crate-sub">' + (locked ? ('Açmak için ' + c.reqR + ' Rebirth gerekli') : ('En yüksek: ' + topLbl + ' • ? ile oranlar')) + '</div>' +
+                  '<div class="crate-cost">' + (locked ? 'Kilitli' : costTxt) + '</div>' +
+                '</div>' +
+              '</button>' +
+              '<button class="crate-q" type="button" title="İhtimaller">?</button>' +
+              '<button class="crate-multi" id="cr3-' + c.id + '" type="button" ' + (locked ? 'disabled' : '') + '>3x<span>Aç</span></button>' +
+              '<button class="crate-multi x5" id="cr5-' + c.id + '" type="button" ' + (locked ? 'disabled' : '') + '>5x<span>Aç</span></button>';
+            row.querySelector('#cr-' + c.id).onclick = function () { buyCrate(c.id, 1); };
+            row.querySelector('.crate-q').onclick = function () { showOddsModal(c, false); };
+            row.querySelector('#cr3-' + c.id).onclick = function () { buyCrate(c.id, 3); };
+            row.querySelector('#cr5-' + c.id).onclick = function () { buyCrate(c.id, 5); };
+            p.appendChild(row);
+          });
         });
         const totalOwnedCount = WORKERS.filter(w => !w.perm).reduce((a, w) => a + (state.workers[w.id] || 0), 0);
         const discovered = WORKERS.filter(w => !w.perm && (state.workers[w.id] || 0) > 0).length;
@@ -1864,19 +1902,41 @@
           state.equippedSkin = list[0].id; lastSkinKey = ''; save(); renderTab(); updateHud();
           toast(`⚡ Kuşanıldı: ${list[0].name} (x${(1 + list[0].mult).toFixed(2)})`);
         };
-        SKIN_CRATES.forEach(sc => {
-          const locked = state.rebirths < sc.reqR;
-          const row = document.createElement('div'); row.className = 'crate-row';
-          row.innerHTML = `
-            <button class="crate-card ${RARITIES[sc.rarity].cls}" id="sc-${sc.id}" type="button" ${locked ? 'disabled' : ''}>
-              <div class="crate-ico">${locked ? '🔒' : sc.icon}</div>
-              <div style="flex:1;"><div class="crate-name">${sc.name}${sc.reqR ? ` (R${sc.reqR}+)` : ''}</div>
-              <div class="crate-sub">${locked ? `${sc.reqR} Rebirth gerekli` : 'Oranlar için ? tuşuna bas'}</div>
-              <div class="crate-cost">${locked ? 'Kilitli' : (sc.dmCost ? `💎 ${sc.cost} Elmas${sc.donerCost ? ` + ${fmt(sc.donerCost)}` : ''}` : `💰 ${fmt(sc.cost)}`)}</div></div>
-            </button><button class="crate-q" type="button">?</button>`;
-          row.querySelector('#sc-' + sc.id).onclick = () => buySkinCrate(sc.id);
-          row.querySelector('.crate-q').onclick = () => showOddsModal(sc, true);
-          p.appendChild(row);
+        const skinGroups = [
+          { title: '🎨 Normal & İlahi Skin Kutuları', cls: 'r-epic', list: SKIN_CRATES.filter(function (x) { return !x.dmCost; }) },
+          { title: '♻️ Özel Rebirth Skin Kutusu (Elmaslı)', cls: 'r-mutlak', list: SKIN_CRATES.filter(function (x) { return !!x.dmCost; }) }
+        ];
+        skinGroups.forEach(function (sg) {
+          if (!sg.list.length) return;
+          const openS = sg.list.filter(function (x) { return state.rebirths >= x.reqR; }).length;
+          const sgh = document.createElement('div');
+          sgh.className = 'rarity-group-head ' + sg.cls;
+          sgh.innerHTML = '<span>' + sg.title + '</span><span>' + openS + '/' + sg.list.length + ' açık</span>';
+          p.appendChild(sgh);
+          sg.list.forEach(function (sc) {
+            const locked = state.rebirths < sc.reqR;
+            const topKey = Object.keys(sc.weights).sort(function (a, b) {
+              const ra = SKINS.find(function (k) { return k.id === a; });
+              const rb = SKINS.find(function (k) { return k.id === b; });
+              const oa = RARITIES[ra ? ra.rarity : a] ? RARITIES[ra ? ra.rarity : a].order : 0;
+              const ob = RARITIES[rb ? rb.rarity : b] ? RARITIES[rb ? rb.rarity : b].order : 0;
+              return ob - oa;
+            })[0];
+            const topSkin = SKINS.find(function (k) { return k.id === topKey; });
+            const topR = RARITIES[topSkin ? topSkin.rarity : topKey];
+            const topLbl = topR ? topR.label : '';
+            const row = document.createElement('div'); row.className = 'crate-row';
+            row.innerHTML =
+              '<button class="crate-card ' + RARITIES[sc.rarity].cls + '" id="sc-' + sc.id + '" type="button" ' + (locked ? 'disabled' : '') + '>' +
+                '<div class="crate-ico">' + (locked ? '🔒' : sc.icon) + '</div>' +
+                '<div style="flex:1;"><div class="crate-name">' + sc.name + (sc.reqR ? ' (R' + sc.reqR + '+)' : '') + '</div>' +
+                '<div class="crate-sub">' + (locked ? (sc.reqR + ' Rebirth gerekli') : ('En yüksek: ' + topLbl + ' • ? ile oranlar')) + '</div>' +
+                '<div class="crate-cost">' + (locked ? 'Kilitli' : (sc.dmCost ? ('💎 ' + sc.cost + ' Elmas' + (sc.donerCost ? (' + ' + fmt(sc.donerCost)) : '')) : ('💰 ' + fmt(sc.cost)))) + '</div></div>' +
+              '</button><button class="crate-q" type="button">?</button>';
+            row.querySelector('#sc-' + sc.id).onclick = function () { buySkinCrate(sc.id); };
+            row.querySelector('.crate-q').onclick = function () { showOddsModal(sc, true); };
+            p.appendChild(row);
+          });
         });
         const g = document.createElement('div'); g.className = 'grid-cards';
         SKINS.forEach(sk => {
