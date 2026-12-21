@@ -55,6 +55,7 @@
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       color: var(--text);
       background: radial-gradient(circle at 30% 15%, var(--bg2), var(--bg1) 70%);
+      overflow-x: hidden;
       overflow-x: clip;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-y manipulation;
@@ -88,13 +89,13 @@
        2. GİRİŞ EKRANI
        ══════════════════════════════════════════════════════ */
     #authScreen {
-      position: fixed; inset: 0; z-index: 500;
+      position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 500;
       display: flex; align-items: center; justify-content: center; padding: 16px;
       background: radial-gradient(circle at 50% 25%, rgba(249,115,22,.22), transparent 55%),
                   linear-gradient(160deg, var(--bg2), var(--bg1));
     }
     .auth-card {
-      width: min(100%, 410px); padding: 26px 22px; border-radius: 22px;
+      width: 100%; max-width: 410px; padding: 26px 22px; border-radius: 22px;
       background: var(--panel-strong); border: 1px solid var(--border);
       box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; text-align: center;
     }
@@ -206,7 +207,7 @@
       padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px;
     }
     .ambient-glow {
-      position: absolute; inset: -25%; pointer-events: none; z-index: 0;
+      position: absolute; top: -25%; right: -25%; bottom: -25%; left: -25%; pointer-events: none; z-index: 0;
       background: radial-gradient(circle at 50% 48%, rgba(249,115,22,.16), transparent 55%);
       transition: background 0.35s ease;
     }
@@ -217,7 +218,7 @@
 
     .stat-box { width: 100%; text-align: center; }
     .doner-count {
-      font-size: clamp(1.95rem, 5vw, 2.55rem); font-weight: 900; letter-spacing: -0.8px;
+      font-size: 2.2rem; font-size: clamp(1.95rem, 5vw, 2.55rem); font-weight: 900; letter-spacing: -0.8px;
       color: var(--accent3); line-height: 1.08;
     }
     .stat-row {
@@ -424,12 +425,12 @@
        6. MODALLAR, CS:GO KASA ANİMASYONU & EFEKTLER
        ══════════════════════════════════════════════════════ */
     .modal-overlay {
-      position: fixed; inset: 0; z-index: 360; display: none; align-items: center; justify-content: center;
+      position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 360; display: none; align-items: center; justify-content: center;
       padding: 14px; background: rgba(0,0,0,.72);
     }
     .modal-overlay.open { display: flex; }
     .modal-box {
-      width: min(100%, 480px); max-height: 88vh; overflow-y: auto;
+      width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
       padding: 18px; border-radius: 18px; background: var(--panel-strong);
       border: 2px solid var(--rbd, var(--border)); box-shadow: 0 18px 48px rgba(0,0,0,.65);
       display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
@@ -483,7 +484,7 @@
     /* Yüzen Kriz / Event Banner */
     #crisisBanner {
       position: fixed; top: 58px; left: 50%; transform: translateX(-50%);
-      width: min(92vw, 420px); z-index: 260; display: none;
+      width: 92vw; max-width: 420px; z-index: 260; display: none;
       padding: 10px 12px; border-radius: 14px;
       background: linear-gradient(135deg, rgba(127,29,29,.96), rgba(154,52,18,.94));
       border: 1px solid rgba(252,165,165,.7); box-shadow: 0 12px 30px rgba(0,0,0,.6);
@@ -819,6 +820,10 @@
     /* ══════════════════════════════════════════════════════
        1. YAPILANDIRMA & VERİ TABLOLARI
        ══════════════════════════════════════════════════════ */
+    const _memStore = {};
+    const safeGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return Object.prototype.hasOwnProperty.call(_memStore, k) ? _memStore[k] : null; } };
+    const safeSet = (k, v) => { _memStore[k] = String(v); try { localStorage.setItem(k, v); } catch (e) {} };
+    const safeDel = (k) => { delete _memStore[k]; try { localStorage.removeItem(k); } catch (e) {} };
     const STORAGE_KEY = 'donerClicker_v9_db';
     const ACTIVE_KEY = 'donerClicker_v9_active';
     try {
@@ -842,7 +847,7 @@
         if (actNorm === 'donercan') localStorage.removeItem(ACTIVE_KEY);
         localStorage.setItem('donerClicker_del_donercan_v1', '1');
       }
-    } catch {}
+    } catch (e) {}
     const THEMES = ['', 'theme-neon', 'theme-royal'];
     const THEME_NAMES = ['🔥 Klasik', '🌃 Neon', '👑 Altın'];
 
@@ -899,19 +904,19 @@
     ];
 
     const CRATES = [
-      { id: 'common',    name: 'Yaygın Kutu',       icon: '📦',   rarity: 'common',    cost: 60,              reqR: 0, weights: { common: 99.3, rare: 0.66, epic: 0.038, mythic: 0.002 } },
-      { id: 'rare',      name: 'Nadir Kutu',        icon: '💎',   rarity: 'rare',      cost: 1200,            reqR: 0, weights: { common: 72, rare: 26.8, epic: 1.12, mythic: 0.076, secret: 0.004 } },
-      { id: 'epic',      name: 'Epik Kutu',         icon: '🔮',   rarity: 'epic',      cost: 25000,           reqR: 0, weights: { common: 28, rare: 48, epic: 22.4, mythic: 1.50, secret: 0.092, divine: 0.008 } },
-      { id: 'mythic',    name: 'Mitik Kutu',        icon: '🔥',   rarity: 'mythic',    cost: 550000,          reqR: 0, weights: { rare: 32, epic: 42, mythic: 24.5, secret: 1.42, divine: 0.076, eternal: 0.004 } },
-      { id: 'secret',    name: 'Gizli Kutu',        icon: '✨',   rarity: 'secret',    cost: 12500000,        reqR: 0, weights: { epic: 30, mythic: 46, secret: 23.0, divine: 0.96, eternal: 0.0396, genesis: 0.0004 } },
-      { id: 'prestige',  name: 'Rebirth Kutusu I',  icon: '♻️',   rarity: 'rb_common', cost: 1,   donerCost: 250000000,    dmCost: true, reqR: 1, weights: { rb_common: 85, rb_rare: 13, rb_epic: 2 } },
-      { id: 'prestige2', name: 'Rebirth Kutusu II', icon: '♻️✨', rarity: 'rb_epic',   cost: 1.5, donerCost: 5000000000,   dmCost: true, reqR: 2, weights: { rb_common: 42, rb_rare: 45, rb_epic: 11.5, rb_legend: 1.5 } },
-      { id: 'prestige3', name: 'Rebirth Kutusu III',icon: '♻️👑', rarity: 'rb_mythic', cost: 2.5, donerCost: 100000000000, dmCost: true, reqR: 3, weights: { rb_rare: 40, rb_epic: 46, rb_legend: 13.96, rb_mythic: 0.04 } },
-      { id: 'divine',    name: 'İlahi Kutu',        icon: '🌠',   rarity: 'divine',    cost: 320000000,       reqR: 1, weights: { mythic: 42, secret: 42, divine: 15.95, eternal: 0.05 } },
-      { id: 'cosmic',    name: 'Kozmik Kutu',       icon: '🪐',   rarity: 'divine',    cost: 9500000000,      reqR: 2, weights: { mythic: 34, secret: 40, divine: 23.8, eternal: 2.192, genesis: 0.008 } },
-      { id: 'eternal',   name: 'Ebedi Kutu',        icon: '👑',   rarity: 'eternal',   cost: 400000000000,    reqR: 4, weights: { mythic: 40, secret: 34, divine: 20, eternal: 5.985, genesis: 0.015 } },
-      { id: 'astral',    name: 'Astral Kutu',       icon: '🌠',   rarity: 'eternal',   cost: 5000000000000,   reqR: 5, weights: { mythic: 30, secret: 32, divine: 28, eternal: 9.965, genesis: 0.035 } },
-      { id: 'infinite',  name: 'Sonsuzluk Kutusu',  icon: '♾️',   rarity: 'eternal',   cost: 500000000000000, reqR: 7, weights: { mythic: 22, secret: 28, divine: 32, eternal: 17.90, genesis: 0.10 } }
+      { id: 'common',    name: 'Yaygın Kutu',       icon: '📦',   rarity: 'common',    cost: 60,              reqR: 0, weights: { common: 95, rare: 4.5, epic: 0.45, mythic: 0.05 } },
+      { id: 'rare',      name: 'Nadir Kutu',        icon: '💎',   rarity: 'rare',      cost: 1200,            reqR: 0, weights: { common: 60, rare: 34, epic: 5.2, mythic: 0.72, secret: 0.08 } },
+      { id: 'epic',      name: 'Epik Kutu',         icon: '🔮',   rarity: 'epic',      cost: 25000,           reqR: 0, weights: { common: 22, rare: 42, epic: 30, mythic: 5.0, secret: 0.85, divine: 0.15 } },
+      { id: 'mythic',    name: 'Mitik Kutu',        icon: '🔥',   rarity: 'mythic',    cost: 550000,          reqR: 0, weights: { rare: 24, epic: 40, mythic: 31, secret: 4.2, divine: 0.70, eternal: 0.10 } },
+      { id: 'secret',    name: 'Gizli Kutu',        icon: '✨',   rarity: 'secret',    cost: 12500000,        reqR: 0, weights: { epic: 22, mythic: 42, secret: 31, divine: 4.1, eternal: 0.80, genesis: 0.10 } },
+      { id: 'prestige',  name: 'Rebirth Kutusu I',  icon: '♻️',   rarity: 'rb_common', cost: 1,   donerCost: 250000000,    dmCost: true, reqR: 1, weights: { rb_common: 75, rb_rare: 20, rb_epic: 5 } },
+      { id: 'prestige2', name: 'Rebirth Kutusu II', icon: '♻️✨', rarity: 'rb_epic',   cost: 1.5, donerCost: 5000000000,   dmCost: true, reqR: 2, weights: { rb_common: 35, rb_rare: 42, rb_epic: 19, rb_legend: 4 } },
+      { id: 'prestige3', name: 'Rebirth Kutusu III',icon: '♻️👑', rarity: 'rb_mythic', cost: 2.5, donerCost: 100000000000, dmCost: true, reqR: 3, weights: { rb_rare: 32, rb_epic: 44, rb_legend: 22.5, rb_mythic: 1.5 } },
+      { id: 'divine',    name: 'İlahi Kutu',        icon: '🌠',   rarity: 'divine',    cost: 320000000,       reqR: 1, weights: { mythic: 34, secret: 40, divine: 24.5, eternal: 1.5 } },
+      { id: 'cosmic',    name: 'Kozmik Kutu',       icon: '🪐',   rarity: 'divine',    cost: 9500000000,      reqR: 2, weights: { mythic: 26, secret: 36, divine: 31, eternal: 6.5, genesis: 0.5 } },
+      { id: 'eternal',   name: 'Ebedi Kutu',        icon: '👑',   rarity: 'eternal',   cost: 400000000000,    reqR: 4, weights: { mythic: 28, secret: 30, divine: 28, eternal: 13.0, genesis: 1.0 } },
+      { id: 'astral',    name: 'Astral Kutu',       icon: '🌠',   rarity: 'eternal',   cost: 5000000000000,   reqR: 5, weights: { mythic: 20, secret: 26, divine: 32, eternal: 20.0, genesis: 2.0 } },
+      { id: 'infinite',  name: 'Sonsuzluk Kutusu',  icon: '♾️',   rarity: 'eternal',   cost: 500000000000000, reqR: 7, weights: { mythic: 14, secret: 22, divine: 32, eternal: 28.0, genesis: 4.0 } }
     ];
 
     const SKINS = [
@@ -934,7 +939,7 @@
       { id: 'sc_royal',   name: 'Efsane Skin Kutusu',    icon: '💎', rarity: 'mythic',  cost: 18500000,    reqR: 0, weights: { mythic: 100 } },
       { id: 'sc_cosmic',  name: 'Tanrısal Skin Kutusu',  icon: '👑', rarity: 'eternal', cost: 2500000000,  reqR: 0, weights: { secret: 10, divine: 10, eternal: 80 } },
       { id: 'sc_divine',  name: 'İlahi Skin Kutusu',     icon: '🌠', rarity: 'divine',  cost: 85000000000, reqR: 2, weights: { secret: 10, divine: 90 } },
-      { id: 'sc_rebirth', name: 'Rebirth Skin Kutusu',   icon: '♻️', rarity: 'eternal', cost: 3, donerCost: 5000000000, dmCost: true, reqR: 2, weights: { mythic: 58, secret: 30, eternal: 9.5, divine: 2.3, mutlak: 0.2 } }
+      { id: 'sc_rebirth', name: 'Rebirth Skin Kutusu',   icon: '♻️', rarity: 'eternal', cost: 3, donerCost: 5000000000, dmCost: true, reqR: 2, weights: { mythic: 48, secret: 32, eternal: 14, divine: 5.0, mutlak: 1.0 } }
     ];
 
     const UPGRADE_CATS = [
@@ -1080,27 +1085,27 @@
     };
 
     const readDB = () => {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; }
-      catch { return {}; }
+      try { return JSON.parse(safeGet(STORAGE_KEY) || '{}') || {}; }
+      catch (e) { return {}; }
     };
     const writeDB = (db) => {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch {}
+      try { safeSet(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
     };
     const uniqArr = (arr) => Array.isArray(arr) ? [...new Set(arr.filter(x => typeof x === 'string' && x))] : [];
     const normalize = (raw) => {
       const d = defaultState();
       const s = { ...d, ...(raw || {}) };
-      s.workers = { ...(raw?.workers || {}) };
-      s.branches = { ...(raw?.branches || {}) };
-      s.upgrades = uniqArr(raw?.upgrades);
-      s.branchUpgrades = uniqArr(raw?.branchUpgrades);
-      s.skins = Array.isArray(raw?.skins) && raw.skins.length ? [...new Set(raw.skins)] : ['sk_classic'];
+      s.workers = { ...((raw && raw.workers) || {}) };
+      s.branches = { ...((raw && raw.branches) || {}) };
+      s.upgrades = uniqArr(raw && raw.upgrades);
+      s.branchUpgrades = uniqArr(raw && raw.branchUpgrades);
+      s.skins = raw && Array.isArray(raw.skins) && raw.skins.length ? [...new Set(raw.skins)] : ['sk_classic'];
       if (!s.skins.includes(s.equippedSkin)) s.equippedSkin = s.skins[0];
-      s.luckLv = Math.max(1, Math.floor(Number(raw?.luckLv) || 1));
-      s.donerLv = Math.max(1, Math.floor(Number(raw?.donerLv) || 1));
-      s.rebirthTree = uniqArr(raw?.rebirthTree);
-      s.boosts = Array.isArray(raw?.boosts) ? raw.boosts : [];
-      s.badges = uniqArr(raw?.badges);
+      s.luckLv = Math.max(1, Math.floor(Number(raw && raw.luckLv) || 1));
+      s.donerLv = Math.max(1, Math.floor(Number(raw && raw.donerLv) || 1));
+      s.rebirthTree = uniqArr(raw && raw.rebirthTree);
+      s.boosts = raw && Array.isArray(raw.boosts) ? raw.boosts : [];
+      s.badges = uniqArr(raw && raw.badges);
       return s;
     };
     const save = () => {
@@ -1248,7 +1253,7 @@
     };
     const startFire = () => {
       const ctx = ensureAudio(); if (!ctx) return;
-      if (fireSrc) { fireGain?.gain.setTargetAtTime(0.06, ctx.currentTime, 0.2); return; }
+      if (fireSrc) { if (fireGain) fireGain.gain.setTargetAtTime(0.06, ctx.currentTime, 0.2); return; }
       const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
       const d = buf.getChannelData(0); let last = 0;
       for (let i = 0; i < d.length; i++) { last = (last + 0.03 * (Math.random() * 2 - 1)) / 1.03; d[i] = last * 2.5; }
@@ -1272,7 +1277,7 @@
     };
     const spawnFloat = (x, y, txt, cls = '') => {
       if (state.perf) return;
-      if (rt.floats.length >= 10) { const old = rt.floats.shift(); old?.remove(); }
+      if (rt.floats.length >= 10) { const old = rt.floats.shift(); if (old) old.remove(); }
       const el = document.createElement('div');
       el.className = 'float-txt ' + cls; el.textContent = txt;
       el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px';
@@ -1291,7 +1296,7 @@
 
     const applySkinOverlay = (sk) => {
       const g = document.getElementById('skinOverlay'); if (!g) return;
-      const id = sk?.id || '';
+      const id = (sk && sk.id) || '';
       const map = {
         sk_hatay:  '<path d="M82,92 Q96,118 104,98 Q120,126 132,102 Q146,120 158,92" fill="none" stroke="#ea580c" stroke-width="5" stroke-linecap="round"/>',
         sk_altin:  '<path d="M84,56 L96,32 L120,46 L144,32 L156,56 Z" fill="#fde047" stroke="#b45309" stroke-width="2.5"/>',
@@ -2310,7 +2315,7 @@
       } else {
         if (!matchedKey) { showAuthMsg('Hesap bulunamadı! Önce "Hesap Oluştur" sekmesinden kayıt ol.'); return; }
         finalKey = matchedKey;
-        const storedPass = String(db[finalKey].pass ?? '').trim();
+        const storedPass = String(db[finalKey].pass !== undefined && db[finalKey].pass !== null ? db[finalKey].pass : '').trim();
         // İçe aktarılan (şifresiz) hesapsa girişte girilen şifreyi yeni şifre olarak kaydet
         if (!storedPass) {
           if (pass.length >= 4) { db[finalKey].pass = pass; writeDB(db); }
@@ -2321,7 +2326,7 @@
         if (!state.quests) state.quests = genQuests();
       }
       showAuthMsg('');
-      user = finalKey; try { localStorage.setItem(ACTIVE_KEY, user); } catch {} lastSkinKey = ''; lastBuffKey = '';
+      user = finalKey; safeSet(ACTIVE_KEY, user); lastSkinKey = ''; lastBuffKey = '';
       document.getElementById('topUser').textContent = user;
       document.body.classList.remove(...THEMES.filter(Boolean));
       if (THEMES[state.theme]) document.body.classList.add(THEMES[state.theme]);
@@ -2421,7 +2426,7 @@
     };
     document.getElementById('boardOpenBtn').onclick = () => {
       const db = readDB();
-      const rows = Object.entries(db).map(([u, v]) => ({ u, d: v.state?.lifeDoner || 0, r: v.state?.rebirths || 0 })).sort((a, b) => b.r - a.r || b.d - a.d);
+      const rows = Object.entries(db).map(([u, v]) => ({ u, d: (v && v.state && v.state.lifeDoner) || 0, r: (v && v.state && v.state.rebirths) || 0 })).sort((a, b) => b.r - a.r || b.d - a.d);
       const bx = openModal(`<div class="reveal-tag">🏆 YEREL SIRALAMA</div>
         <div class="odds-list">${rows.map((x, i) => `<div class="odds-row r-common"><b>#${i + 1} ${x.u}</b><span>♻️ R${x.r} • ${fmt(x.d)}</span></div>`).join('')}</div>
         <button class="btn-ghost" id="mOk" type="button">Kapat</button>`);
@@ -2430,7 +2435,7 @@
     const CODE_VER = 'v9_reset_2026';
     document.getElementById('exportBtn').onclick = () => {
       const code = 'DNR2:' + btoa(unescape(encodeURIComponent(JSON.stringify({ v: CODE_VER, user, state }))));
-      navigator.clipboard?.writeText(code).catch(() => {});
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).catch(() => {});
       const bx = openModal(`<div class="reveal-tag">📤 DNR2 YEDEK KODU</div><textarea class="auth-input" style="height:90px;font-size:.7rem;" readonly>${code}</textarea><div style="font-size:.72rem;color:var(--good);">Panoya kopyalandı! (Eski sürümlere ait tüm kodlar geçersizdir.)</div><button class="btn-primary" id="mOk" type="button">Tamam</button>`);
       bx.querySelector('#mOk').onclick = closeModal;
     };
@@ -2450,11 +2455,11 @@
           closeModal(); renderChips(); document.getElementById('authUser').value = obj.user;
           document.getElementById('authMsg').style.color = '#4ade80';
           document.getElementById('authMsg').textContent = `✅ ${obj.user} içe aktarıldı!`;
-        } catch { alert('Geçersiz DNR2 kodu!'); }
+        } catch (e) { alert('Geçersiz DNR2 kodu!'); }
       };
     };
     document.getElementById('logoutBtn').onclick = () => {
-      save(); stopFire(); cancelAnimationFrame(rafId); user = null; try { localStorage.removeItem(ACTIVE_KEY); } catch {}
+      save(); stopFire(); cancelAnimationFrame(rafId); user = null; safeDel(ACTIVE_KEY);
       document.getElementById('gameScreen').classList.remove('active');
       document.getElementById('authPass').value = '';
       document.getElementById('authScreen').style.display = 'flex';
@@ -2473,10 +2478,10 @@
       if (stBtn && show !== lastScrollShow) { lastScrollShow = show; stBtn.classList.toggle('show', show); }
     };
     window.addEventListener('scroll', toggleScrollBtn, { passive: true });
-    tbScrollEl?.addEventListener('scroll', toggleScrollBtn, { passive: true });
+    if (tbScrollEl) tbScrollEl.addEventListener('scroll', toggleScrollBtn, { passive: true });
     if (stBtn) stBtn.onclick = () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (tbScrollEl) tbScrollEl.scrollTo({ top: 0, behavior: 'smooth' });
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+      if (tbScrollEl) { try { tbScrollEl.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { tbScrollEl.scrollTop = 0; } }
     };
     document.getElementById('resetBtn').onclick = () => {
       const bx = openModal(`<div class="reveal-tag">🗑️ HESABI SIFIRLA</div><div style="font-size:.82rem;"><b>${user}</b> hesabındaki tüm ilerleme silinecek! Emin misin?</div><div style="display:flex;gap:8px;"><button class="btn-primary" id="rYes" type="button" style="background:#ef4444;color:#fff;">Evet, Sıfırla</button><button class="btn-ghost" id="mOk" type="button">Vazgeç</button></div>`);
@@ -2490,7 +2495,7 @@
     renderChips();
     // Tarayıcı sekmeyi yenilerse oyuncuyu oyundan atmadan kaldığı hesaptan devam et
     try {
-      const savedActive = localStorage.getItem(ACTIVE_KEY);
+      const savedActive = safeGet(ACTIVE_KEY);
       if (savedActive) {
         const dbInit = readDB();
         const mk = findUserKey(dbInit, savedActive);
@@ -2519,7 +2524,7 @@
           rafId = requestAnimationFrame(loop);
         }
       }
-    } catch {}
+    } catch (e) {}
   })();
   </script>
 </body>
